@@ -1,4 +1,12 @@
-from modulos import *
+import json
+
+from modulos import (
+    CAMINHO_CANDIDATURAS, EstruturaCandidaturasInvalida,
+    carregar_candidaturas, empresa_preenchida, exibir_candidatura,
+    limpar_empresa, normalizar_status, resumir_candidaturas,
+    salvar_candidaturas, selecao_valida, tratar_lista, validar_status,
+    verificar_alteracao,
+)
 
 
 def gravar_alteracoes(candidaturas):

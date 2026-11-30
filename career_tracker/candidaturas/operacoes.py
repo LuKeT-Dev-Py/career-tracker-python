@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from validacoes.status import validar_status
+from validacoes.status import validar_status, normalizar_status
 
 
 class EstruturaCandidaturasInvalida(ValueError):
@@ -86,3 +86,12 @@ def resumir_candidaturas(lista):
     quantia = len(lista)
     entrevistas = contar_entrevistas(lista)
     return {"total": quantia, "entrevistas": entrevistas}
+
+def filtrar_candidaturas_por_status(lista, status):
+    normal_status = normalizar_status(status)
+    lista_d_candidatura = []
+    for candidatura in lista:
+        if candidatura['status'] == normal_status:
+            lista_d_candidatura.append(candidatura)
+    return lista_d_candidatura
+
