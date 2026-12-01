@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from candidaturas.operacoes import salvar_candidaturas, resumir_candidaturas, selecao_valida
+from candidaturas.operacoes import salvar_candidaturas, resumir_candidaturas, selecao_valida, filtrar_candidaturas_por_status
 
 class TestPersistencia(unittest.TestCase):
     def setUp(self):
@@ -127,6 +127,17 @@ class TestSelecaoCandidatura(unittest.TestCase):
         self.assertEqual(selecao_valida(1, 2), True)
         self.assertEqual(selecao_valida(3, 2), False)
 
+class TestFiltroCandidaturas(unittest.TestCase):
+    def test_filtra_entrevistas_na_ordem_original(self):
+        candidatura= [{"empresa": "Aurora","cargo": "Dev Python","status": "entrevista"},
+                      {"empresa": "Horizonte","cargo": "Dev SQL","status": "enviada"},
+                      {"empresa": "Ipê","cargo": "Dev Juniot","status": "entrevista"}]
+        
+        esperado = [{"empresa": "Aurora", "cargo": "Dev Python", "status": "entrevista"},
+                     {"empresa": "Ipê", "cargo": "Dev Juniot", "status": "entrevista"}]
+        
+        teste = filtrar_candidaturas_por_status(candidatura, ' ENTREVISTA ')
+        self.assertEqual(teste, esperado)
 
 if __name__ == "__main__":
     unittest.main()
