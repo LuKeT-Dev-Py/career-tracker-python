@@ -5,7 +5,7 @@ from modulos import (
     carregar_candidaturas, empresa_preenchida, exibir_candidatura,
     limpar_empresa, normalizar_status, resumir_candidaturas,
     salvar_candidaturas, selecao_valida, tratar_lista, validar_status,
-    verificar_alteracao,
+    verificar_alteracao, filtrar_candidaturas_por_status
 )
 
 
@@ -49,6 +49,7 @@ if not tratar_lista(empresas_cadastradas):
     print('Nenhuma empresa foi cadastrada.')  
 
 menu = ('1 - Cadastrar',
+        '2 - Filtrar por status',
         '0 - Continuar sem cadastrar')
 while True:
     print("\n=== Menu ===")
@@ -63,6 +64,25 @@ while True:
         continue
     if escolha == 1:
         break
+    elif escolha == 2:
+        print(status_validos)
+        status_filtro = input('Qual status deseja filtrar: ')
+        if status_filtro:
+            status_filtro_normal = normalizar_status(status_filtro)
+            status_valido = validar_status(status_filtro_normal)
+            if status_valido:
+                filtradas = filtrar_candidaturas_por_status(empresas_cadastradas, status_filtro_normal)
+                if not filtradas:
+                    print('Nenhuma candidatura com esse filtro.')
+                    continue
+                else:
+                    for n in filtradas:
+                        exibir_candidatura(n['empresa'], n['status'], n['cargo'])
+            else:
+                print('Status invalido.')
+        else:
+            print('Digite um Status.')
+            continue
     elif escolha == 0:
         if len(empresas_cadastradas) == 0:
             print('Sessão encerrada.')
