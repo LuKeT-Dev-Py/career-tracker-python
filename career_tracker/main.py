@@ -91,7 +91,7 @@ while True:
             empresas_a_cadastrar = 2
             break
     else:
-        print('Digite os valores 1 ou 0')
+        print('Digite os valores 1, 2 ou 0')
         continue
 
 while empresas_a_cadastrar <= 1:
