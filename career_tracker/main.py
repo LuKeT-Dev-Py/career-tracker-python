@@ -72,6 +72,7 @@ while True:
             status_valido = validar_status(status_filtro_normal)
             if status_valido:
                 filtradas = filtrar_candidaturas_por_status(empresas_cadastradas, status_filtro_normal)
+                print(f"Candidaturas encontradas: {len(filtradas)}")
                 if not filtradas:
                     print('Nenhuma candidatura com esse filtro.')
                     continue
