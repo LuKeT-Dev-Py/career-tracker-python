@@ -1,5 +1,11 @@
 # Histórico de evolução
 
+## Atualizações de 30/11 a 02/12/2026
+
+- Adicionado o [filtro de candidaturas por status](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/5997895239c379eebce12bf0d6cac12606e17681).
+- O autor adicionou um [teste](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974) que verifica a normalização do status consultado e a ordem dos resultados. A suíte passou a reunir nove testes em quatro classes.
+- A opção [`2 - Filtrar por status`](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/b0b14087a367d1060a8f689946eaa6f12a8cbefb) passou a integrar o primeiro menu. A consulta não altera o arquivo JSON.
+
 ## Atualizações após a v0.1.0: estado em 27/11/2026
 
 ### Evolução na branch principal

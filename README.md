@@ -9,7 +9,7 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Permite c
 ## Funcionalidades
 
 - Cadastrar candidaturas com os status `enviada`, `entrevista` ou `recusada`.
-- Listar os registros e editar empresa, cargo ou status da candidatura escolhida.
+- Listar os registros, filtrar candidaturas por status e editar empresa, cargo ou status da candidatura escolhida.
 - Recuperar os dados ao abrir e salvar cadastros e edições no mesmo arquivo.
 - Mostrar o total de candidaturas e de entrevistas na abertura.
 - Rejeitar campos vazios, status inválidos e seleções inexistentes ou não numéricas.
@@ -30,12 +30,16 @@ No Windows, dentro da mesma pasta, use `py main.py` ou `python main.py`, conform
 ### Navegação no terminal
 
 1. Na abertura, confira os registros recuperados. No primeiro uso, o programa informa que ainda não há arquivo.
-2. No primeiro menu, digite `1` para cadastrar uma nova candidatura ou `0` para continuar sem cadastrar. Se não houver registros e você escolher `0`, a sessão é encerrada.
+2. No primeiro menu, digite `1` para cadastrar, `2` para filtrar por status ou `0` para continuar sem cadastrar. Se não houver registros e você escolher `0`, a sessão é encerrada.
 3. No segundo menu, digite `1` para editar ou `0` para encerrar sem editar.
 4. Na edição, escolha o número da candidatura e informe o campo por extenso: `empresa`, `cargo` ou `status`.
 5. Digite o novo valor. O programa salva a alteração e mostra a listagem atualizada. Na próxima seleção de candidatura, `0` encerra a sessão.
 
 Uma entrada como ` ENTREVISTA ` é normalizada para `entrevista`. Valores inválidos geram uma nova tentativa antes da atualização do registro.
+
+#### Filtrar por status
+
+Escolha `2` no primeiro menu e digite `enviada`, `entrevista` ou `recusada`. Entradas como ` ENTREVISTA ` são aceitas: o programa remove os espaços nas pontas e ignora a diferença entre maiúsculas e minúsculas. O resultado mantém a ordem original dos registros. Se não houver candidaturas com o status informado, o programa avisa e volta ao menu. A consulta não altera os registros nem grava no JSON.
 
 ## Demonstração: salvar, encerrar e recuperar
 
@@ -71,7 +75,7 @@ python3 -B -m unittest -v test_persistencia
 
 No Windows: `py -B -m unittest -v test_persistencia`.
 
-A suíte atual tem **8 testes em 3 classes**, cobrindo persistência, resumo e limites da seleção. Nesta revisão de documentação, em **27/11/2026**, o assistente executou os oito testes com Python 3.12.14 e todos passaram. Os testes de integração usam diretórios temporários.
+A suíte atual tem **9 testes em 4 classes**, cobrindo persistência, resumo, limites da seleção e filtro por status. O teste do filtro verifica se ` ENTREVISTA ` retorna somente candidaturas em entrevista, na ordem original. Os testes de integração usam diretórios temporários.
 
 O [guia dos testes](docs/TESTES.md) explica os cenários, a origem das contribuições e os registros de execução. Ele distingue as verificações do assistente das execuções confirmadas pelo autor.
 
@@ -80,7 +84,7 @@ O [guia dos testes](docs/TESTES.md) explica os cenários, a origem das contribui
 | Arquivo | Responsabilidade |
 | --- | --- |
 | [main.py](career_tracker/main.py) | Recuperação inicial, menus, cadastro e edição. |
-| [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Leitura e gravação JSON, validação da estrutura, seleção e resumo. |
+| [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Leitura e gravação JSON, validação da estrutura, seleção, resumo e filtro por status. |
 | [configuracoes.py](career_tracker/configuracoes.py) | Caminho do arquivo de candidaturas. |
 | [validacoes/](career_tracker/validacoes) | Limpeza da empresa e normalização e validação do status. |
 | [modulos.py](career_tracker/modulos.py) | Importações utilizadas pelo programa principal. |
@@ -88,7 +92,7 @@ O [guia dos testes](docs/TESTES.md) explica os cenários, a origem das contribui
 
 ## Uso de IA e acompanhamento dos testes
 
-Os seis testes iniciais de persistência foram acrescentados pelo assistente de IA na [publicação de 03/11/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e851996796d1500a02c6471bf24cbeae7cdca8b0). A IA também auxiliou em ajustes e verificações do projeto. A suíte recebeu depois testes de resumo e seleção, com contribuições registradas no histórico; sua origem não deve ser atribuída integralmente a uma única pessoa.
+Os seis testes iniciais de persistência foram acrescentados pelo assistente de IA na [publicação de 03/11/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e851996796d1500a02c6471bf24cbeae7cdca8b0). A IA também auxiliou em ajustes e verificações do projeto. Depois, a suíte recebeu testes de resumo e seleção. O autor acrescentou o [teste do filtro por status](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974).
 
 Já estudei a base de `unittest` e sigo acompanhando o arquivo. Uma execução bem-sucedida não comprova, por si só, a revisão completa da suíte. O [registro da análise guiada](docs/revisao-guiada-test_persistencia.md) mantém o planejamento original e os avanços documentados, sem presumir a conclusão da leitura.
 
@@ -96,7 +100,7 @@ Já estudei a base de `unittest` e sigo acompanhando o arquivo. Uma execução b
 
 O programa atende ao uso local e individual. Ainda permite cadastrar apenas uma nova candidatura por sessão; para registrar outra, é necessário reabrir. O resumo é calculado na abertura, e a exibição usa `capitalize()`, que pode mudar a capitalização de nomes como `IBM`.
 
-Exclusão, filtros e um menu para vários cadastros na mesma sessão são melhorias futuras. O armazenamento atual é JSON local; não há integração com banco de dados nesta versão.
+Exclusão e um menu para vários cadastros na mesma sessão são melhorias futuras. O armazenamento atual é JSON local; não há integração com banco de dados nesta versão.
 
 ## Documentação e histórico
 
