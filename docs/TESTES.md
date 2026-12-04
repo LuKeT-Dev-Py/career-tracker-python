@@ -1,6 +1,6 @@
 # Testes do Career Tracker
 
-O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **9 testes em 4 classes**.
+O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **10 testes em 4 classes**.
 
 ## Como executar
 
@@ -22,9 +22,9 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 | `TestPersistencia` | 6 testes | Cadastro, edição e recuperação em novas execuções; primeiro uso sem cadastro; lista vazia válida; arquivos inválidos sem sobrescrita; entradas inválidas sem alteração; falha simulada ao substituir o JSON. |
 | `TestResumoCandidaturas` | 1 teste | Resumo de três candidaturas, com uma entrevista e duas vagas da mesma empresa. |
 | `TestSelecaoCandidatura` | 1 teste | Com duas candidaturas, as escolhas `0`, `1` e `3` retornam `False`, `True` e `False`. |
-| `TestFiltroCandidaturas` | 1 teste | A busca por ` ENTREVISTA ` retorna somente as candidaturas em entrevista e mantém a ordem original. O teste chama a função de filtro diretamente, sem passar pelo menu. |
+| `TestFiltroCandidaturas` | 2 testes | A busca por ` ENTREVISTA ` retorna somente as entrevistas na ordem original; uma busca válida sem correspondência retorna `[]`. Os dois testes chamam a função diretamente, sem passar pelo menu. |
 
-Os casos de arquivos inválidos são avaliados por subtestes dentro de um método. Por isso, o total exibido pelo `unittest` é nove testes, mesmo havendo várias entradas verificadas.
+Os casos de arquivos inválidos são avaliados por subtestes dentro de um método. Por isso, o total exibido pelo `unittest` é dez testes, mesmo havendo várias entradas verificadas.
 
 Um resultado `OK` confirma as expectativas desses cenários na execução realizada. Ele não significa que todos os comportamentos possíveis estejam cobertos ou que a leitura detalhada da suíte tenha sido concluída.
 
@@ -34,6 +34,7 @@ Um resultado `OK` confirma as expectativas desses cenários na execução realiz
 - O teste de resumo com empresa repetida foi implementado pelo autor com orientação, conforme seu registro no README e o [commit de 23/11](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/dbdf986510c59a8e0849eacae6984530b83c8162).
 - O teste dos limites da seleção foi acrescentado no [commit de 27/11](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/2d73dc3d3a689ba4bc1974d352d4c66ef7956d20), como evolução posterior da suíte.
 - O teste do filtro por status foi acrescentado pelo autor no [commit de 01/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974).
+- O autor acrescentou o [teste de busca sem correspondência](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/42a7e71955c158e26737b945f5afa37f32bc54d0) em 04/12: buscar `recusada` entre candidaturas enviadas ou em entrevista retorna uma lista vazia.
 
 Essas contribuições devem ser consideradas individualmente. A origem da suíte inicial não atribui automaticamente à IA todos os testes posteriores, e a presença dos arquivos no repositório não declara domínio independente de todo o código pelo autor.
 
@@ -46,6 +47,7 @@ Essas contribuições devem ser consideradas individualmente. A origem da suíte
 | 24/11/2026 | Autor | Execução dos sete testes confirmada no README, com `python3 -B -m unittest -v test_persistencia`; o autor informou ter revisado diretamente aquela atualização da seção. |
 | 27/11/2026 | Assistente | Oito testes aprovados com Python 3.12.14 sobre o commit `2d73dc3d3a689ba4bc1974d352d4c66ef7956d20`. |
 | 02/12/2026 | Autor | Confirmou que o filtro funcionou no primeiro menu e que a suíte passou na execução local. |
+| 04/12/2026 | Autor | Confirmou a execução local do novo teste de filtro sem correspondência. |
 
 Na revisão de 27/11, o assistente também conferiu a demonstração do README: cadastrar, editar o status, encerrar e reabrir o programa a partir de outra pasta, mantendo o registro e recuperando a entrevista.
 

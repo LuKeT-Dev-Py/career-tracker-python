@@ -10,7 +10,7 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Permite c
 
 ## Testes
 
-A suíte tem **9 testes automatizados em 4 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
+A suíte tem **10 testes automatizados em 4 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
 
 - **Persistência:** cadastro, edição e recuperação em novas execuções. Os testes também verificam que um JSON inválido não é sobrescrito e que uma falha ao substituir o arquivo preserva os dados anteriores.
 - **Regras do programa:** resumo de candidaturas, limites da seleção e filtro por status.
@@ -19,7 +19,9 @@ A suíte tem **9 testes automatizados em 4 classes**, com `unittest`. Ela verifi
 
 Escrevi um teste em que a lista tem três candidaturas: **Aurora (entrevista)**, **Horizonte (enviada)** e **Ipê (entrevista)**. Ao passar ` ENTREVISTA `, a função deve devolver **Aurora e Ipê, nessa ordem**. Um único caso pega três erros: não normalizar a entrada, incluir um status diferente e reordenar o resultado.
 
-Esse teste chama a função diretamente. A [demonstração no terminal](#filtrar-por-status) mostra o filtro no menu, mas não faz parte desse teste automatizado.
+Também escrevi um [teste para quando o filtro não encontra nenhuma candidatura](career_tracker/test_persistencia.py#L142-L148): com uma candidatura enviada e outra em entrevista, buscar por `recusada` deve retornar `[]`.
+
+Os dois testes chamam a função diretamente. A [demonstração no terminal](#filtrar-por-status) mostra o filtro no menu, mas não faz parte desses dois testes automatizados.
 
 [Ver o teste que escrevi](career_tracker/test_persistencia.py#L130-L143) · [Ver o commit](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974)
 
@@ -118,7 +120,7 @@ Se você usava uma versão antiga que gravava em outra pasta, confira a localiza
 
 ## Uso de IA e acompanhamento dos testes
 
-Os seis testes iniciais de persistência foram acrescentados pelo assistente de IA na [publicação de 03/11/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e851996796d1500a02c6471bf24cbeae7cdca8b0). A IA também auxiliou em ajustes e verificações do projeto. Depois, a suíte recebeu testes de resumo e seleção. O autor acrescentou o [teste do filtro por status](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974).
+Os seis testes iniciais de persistência foram acrescentados pelo assistente de IA na [publicação de 03/11/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e851996796d1500a02c6471bf24cbeae7cdca8b0). A IA também auxiliou em ajustes e verificações do projeto. Depois, a suíte recebeu testes de resumo e seleção. O autor acrescentou os testes do filtro: [normalização e ordem](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974) e [busca sem correspondência](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/42a7e71955c158e26737b945f5afa37f32bc54d0).
 
 Já estudei a base de `unittest` e sigo acompanhando o arquivo. Uma execução bem-sucedida não comprova, por si só, a revisão completa da suíte. O [registro da análise guiada](docs/revisao-guiada-test_persistencia.md) mantém o planejamento original e os avanços documentados, sem presumir a conclusão da leitura.
 
