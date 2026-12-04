@@ -41,6 +41,10 @@ Uma entrada como ` ENTREVISTA ` é normalizada para `entrevista`. Valores invál
 
 Escolha `2` no primeiro menu e digite `enviada`, `entrevista` ou `recusada`. Entradas como ` ENTREVISTA ` são aceitas: o programa remove os espaços nas pontas e ignora a diferença entre maiúsculas e minúsculas. O resultado mantém a ordem original dos registros. Se não houver candidaturas com o status informado, o programa avisa e volta ao menu. A consulta não altera os registros nem grava no JSON.
 
+![Saída do filtro por status no terminal: duas candidaturas em entrevista](docs/filtro-por-status.png)
+
+*Saída de uma execução real com dados fictícios: a opção `2` encontra duas candidaturas em entrevista.*
+
 ## Demonstração: salvar, encerrar e recuperar
 
 Em uma instalação sem registros, escolha `1` no primeiro menu e cadastre os dados fictícios **Acme / Estágio Python / enviada**. No segundo menu, escolha `1` para editar. Selecione a candidatura `1`, o campo `status` e informe `entrevista`. Saia com `0` na próxima seleção.
