@@ -139,5 +139,12 @@ class TestFiltroCandidaturas(unittest.TestCase):
         teste = filtrar_candidaturas_por_status(candidatura, ' ENTREVISTA ')
         self.assertEqual(teste, esperado)
 
+    def test_filtro_sem_correspondencia(self):
+        candidatura= [{"empresa": "Aurora","cargo": "Dev Python","status": "entrevista"},
+                      {"empresa": "Horizonte","cargo": "Dev SQL","status": "enviada"},]
+        retorno = []
+        teste = filtrar_candidaturas_por_status(candidatura, "recusada")
+        self.assertEqual(teste, retorno)
+        
 if __name__ == "__main__":
     unittest.main()
