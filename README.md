@@ -6,6 +6,41 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Permite c
 
 **Em desenvolvimento · Python 3.12+ · JSON · unittest**
 
+[Ver os testes](#testes) · [Como executar](#como-executar) · [Ver o filtro no terminal](#filtrar-por-status)
+
+## Testes
+
+A suíte tem **9 testes automatizados em 4 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
+
+- **Persistência:** cadastro, edição e recuperação em novas execuções. Os testes também verificam que um JSON inválido não é sobrescrito e que uma falha ao substituir o arquivo preserva os dados anteriores.
+- **Regras do programa:** resumo de candidaturas, limites da seleção e filtro por status.
+
+### Teste em destaque
+
+Escrevi um teste em que a lista tem três candidaturas: **Aurora (entrevista)**, **Horizonte (enviada)** e **Ipê (entrevista)**. Ao passar ` ENTREVISTA `, a função deve devolver **Aurora e Ipê, nessa ordem**. Um único caso pega três erros: não normalizar a entrada, incluir um status diferente e reordenar o resultado.
+
+Esse teste chama a função diretamente. A [demonstração no terminal](#filtrar-por-status) mostra o filtro no menu, mas não faz parte desse teste automatizado.
+
+[Ver o teste que escrevi](career_tracker/test_persistencia.py#L130-L143) · [Ver o commit](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974)
+
+### Como executar os testes
+
+Na pasta `career_tracker`, rode a suíte completa:
+
+```bash
+python3 -B -m unittest -v test_persistencia
+```
+
+Para executar só o teste em destaque:
+
+```bash
+python3 -B -m unittest -v test_persistencia.TestFiltroCandidaturas.test_filtra_entrevistas_na_ordem_original
+```
+
+No Windows, use `py` no lugar de `python3`. Os testes de integração usam arquivos fictícios em diretórios temporários e não alteram o JSON de uso pessoal.
+
+O [guia de testes](docs/TESTES.md) detalha os cenários e os registros de execução. A [seção sobre uso de IA](#uso-de-ia-e-acompanhamento-dos-testes) separa minhas contribuições das do assistente.
+
 ## Funcionalidades
 
 - Cadastrar candidaturas com os status `enviada`, `entrevista` ou `recusada`.
@@ -69,19 +104,6 @@ O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteú
 
 Se você usava uma versão antiga que gravava em outra pasta, confira a localização e o conteúdo do arquivo antes de copiá-lo para a pasta atual.
 
-## Testes
-
-Dentro da pasta `career_tracker`, execute:
-
-```bash
-python3 -B -m unittest -v test_persistencia
-```
-
-No Windows: `py -B -m unittest -v test_persistencia`.
-
-A suíte atual tem **9 testes em 4 classes**, cobrindo persistência, resumo, limites da seleção e filtro por status. O teste do filtro verifica se ` ENTREVISTA ` retorna somente candidaturas em entrevista, na ordem original. Os testes de integração usam diretórios temporários.
-
-O [guia dos testes](docs/TESTES.md) explica os cenários, a origem das contribuições e os registros de execução. Ele distingue as verificações do assistente das execuções confirmadas pelo autor.
 
 ## Organização do código
 
