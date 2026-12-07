@@ -5,7 +5,7 @@ from modulos import (
     carregar_candidaturas, empresa_preenchida, exibir_candidatura,
     limpar_empresa, normalizar_status, resumir_candidaturas,
     salvar_candidaturas, selecao_valida, tratar_lista, validar_status,
-    verificar_alteracao, filtrar_candidaturas_por_status
+    verificar_alteracao, filtrar_candidaturas_por_status, preparar_cargo
 )
 
 
@@ -109,12 +109,12 @@ while empresas_a_cadastrar <= 1:
 
     cargo = False
     while not cargo:
-        q_cargo = input('Qual cargo irá trabalhar: ').strip()
-
-        if q_cargo == '':
+        q_cargo = input('Qual cargo irá trabalhar: ')
+        preparar = preparar_cargo(q_cargo)
+        if preparar is None:
             print('Cargo inválido. Tente novamente.')
         else:
-            cargo = q_cargo
+            cargo = preparar
 
     contador = 0
     while True:
@@ -215,13 +215,14 @@ while editar:
         print(empresas_cadastradas[indice]['cargo'].capitalize())
         while True:
             while True:
-                novo_cargo = input('Digite o novo cargo para essa empresa: ').strip()
-                if novo_cargo == '':
+                novo_cargo = input('Digite o novo cargo para essa empresa: ')
+                preparar2 = preparar_cargo(novo_cargo)
+                if preparar2 is None:
                     print('Cargo inválido. Tente novamente.')
                     continue
                 else:
                     break
-            empresas_cadastradas[indice]['cargo'] = novo_cargo
+            empresas_cadastradas[indice]['cargo'] = preparar2
             gravar_alteracoes(empresas_cadastradas)
             break            
 
