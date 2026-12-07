@@ -1,5 +1,9 @@
 # Histórico de evolução
 
+## Atualização de 07/12/2026
+
+- A [refatoração da validação de cargo](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/b98c20c28bf97d18068ab717f43e66296f21a8cb) centralizou em `preparar_cargo()` a regra usada no cadastro e na edição. A função remove espaços no início e no fim e retorna `None` quando o cargo fica em branco. O comportamento do menu foi mantido.
+
 ## Atualizações de 30/11 a 02/12/2026
 
 - Adicionado o [filtro de candidaturas por status](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/5997895239c379eebce12bf0d6cac12606e17681).

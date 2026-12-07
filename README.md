@@ -116,7 +116,7 @@ Se você usava uma versão antiga que gravava em outra pasta, confira a localiza
 | [main.py](career_tracker/main.py) | Recuperação inicial, menus, cadastro e edição. |
 | [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Leitura e gravação JSON, validação da estrutura, seleção, resumo e filtro por status. |
 | [configuracoes.py](career_tracker/configuracoes.py) | Caminho do arquivo de candidaturas. |
-| [validacoes/](career_tracker/validacoes) | Limpeza da empresa e normalização e validação do status. |
+| [validacoes/](career_tracker/validacoes) | Limpeza do nome da empresa, [validação de cargo](career_tracker/validacoes/cargo.py) e normalização e validação do status. |
 | [modulos.py](career_tracker/modulos.py) | Importações utilizadas pelo programa principal. |
 | [test_persistencia.py](career_tracker/test_persistencia.py) | Testes com `unittest`, incluindo execuções do programa em subprocessos. |
 
