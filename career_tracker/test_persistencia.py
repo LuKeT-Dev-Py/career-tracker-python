@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from validacoes.cargo import preparar_cargo
 from candidaturas.operacoes import salvar_candidaturas, resumir_candidaturas, selecao_valida, filtrar_candidaturas_por_status
 
 class TestPersistencia(unittest.TestCase):
@@ -145,6 +146,15 @@ class TestFiltroCandidaturas(unittest.TestCase):
         retorno = []
         teste = filtrar_candidaturas_por_status(candidatura, "recusada")
         self.assertEqual(teste, retorno)
-        
+
+class TestPrepararCargo(unittest.TestCase):
+    def test_limpa_texto_e_rejeita_cargo_em_branco(self):
+        esperado1 = "Estágio Python"
+        esperado2 = None
+        teste1 = preparar_cargo(" Estágio Python")
+        teste2 = preparar_cargo(" ")
+        self.assertEqual(teste1, esperado1)
+        self.assertEqual(teste2, esperado2)
+
 if __name__ == "__main__":
     unittest.main()
