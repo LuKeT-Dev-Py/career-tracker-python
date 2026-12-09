@@ -1,6 +1,6 @@
 # Testes do Career Tracker
 
-O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **10 testes em 4 classes**.
+O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **11 testes em 5 classes**.
 
 ## Como executar
 
@@ -23,8 +23,9 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 | `TestResumoCandidaturas` | 1 teste | Resumo de três candidaturas, com uma entrevista e duas vagas da mesma empresa. |
 | `TestSelecaoCandidatura` | 1 teste | Com duas candidaturas, as escolhas `0`, `1` e `3` retornam `False`, `True` e `False`. |
 | `TestFiltroCandidaturas` | 2 testes | A busca por ` ENTREVISTA ` retorna somente as entrevistas na ordem original; uma busca válida sem correspondência retorna `[]`. Os dois testes chamam a função diretamente, sem passar pelo menu. |
+| `TestPrepararCargo` | 1 teste | `preparar_cargo()` remove o espaço inicial de um cargo válido e retorna `None` quando recebe só um espaço. |
 
-Os casos de arquivos inválidos são avaliados por subtestes dentro de um método. Por isso, o total exibido pelo `unittest` é dez testes, mesmo havendo várias entradas verificadas.
+Os casos de arquivos inválidos são avaliados por subtestes dentro de um método. Por isso, o total exibido pelo `unittest` é de 11 testes, mesmo havendo várias entradas verificadas.
 
 Um resultado `OK` confirma as expectativas desses cenários na execução realizada. Ele não significa que todos os comportamentos possíveis estejam cobertos ou que a leitura detalhada da suíte tenha sido concluída.
 
@@ -35,6 +36,7 @@ Um resultado `OK` confirma as expectativas desses cenários na execução realiz
 - O teste dos limites da seleção foi acrescentado no [commit de 27/11](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/2d73dc3d3a689ba4bc1974d352d4c66ef7956d20), como evolução posterior da suíte.
 - O teste do filtro por status foi acrescentado pelo autor no [commit de 01/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974).
 - O autor acrescentou o [teste de busca sem correspondência](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/42a7e71955c158e26737b945f5afa37f32bc54d0) em 04/12: buscar `recusada` entre candidaturas enviadas ou em entrevista retorna uma lista vazia.
+- O autor acrescentou o [teste de validação de cargo](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e77e5683412eb274ec1b14a11956f8ee7fe41824) em 08/12, cobrindo um cargo válido com espaço inicial e uma entrada em branco.
 
 Essas contribuições devem ser consideradas individualmente. A origem da suíte inicial não atribui automaticamente à IA todos os testes posteriores, e a presença dos arquivos no repositório não declara domínio independente de todo o código pelo autor.
 
@@ -48,6 +50,7 @@ Essas contribuições devem ser consideradas individualmente. A origem da suíte
 | 27/11/2026 | Assistente | Oito testes aprovados com Python 3.12.14 sobre o commit `2d73dc3d3a689ba4bc1974d352d4c66ef7956d20`. |
 | 02/12/2026 | Autor | Confirmou que o filtro funcionou no primeiro menu e que a suíte passou na execução local. |
 | 04/12/2026 | Autor | Confirmou a execução local do novo teste de filtro sem correspondência. |
+| 08/12/2026 | GitHub Actions | [11 testes aprovados com Python 3.12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/48137552938), incluindo a validação de cargo. |
 
 Na revisão de 27/11, o assistente também conferiu a demonstração do README: cadastrar, editar o status, encerrar e reabrir o programa a partir de outra pasta, mantendo o registro e recuperando a entrevista.
 
