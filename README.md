@@ -129,7 +129,7 @@ Já estudei a base de `unittest` e sigo acompanhando o arquivo. Uma execução b
 
 ## Escopo e próximos passos
 
-O programa atende ao uso local e individual. Ainda permite cadastrar apenas uma nova candidatura por sessão; para registrar outra, é necessário reabrir. O resumo é calculado na abertura, e a exibição usa `capitalize()`, que pode mudar a capitalização de nomes como `IBM`.
+O programa atende ao uso local e individual. Ainda permite cadastrar apenas uma nova candidatura por sessão; para registrar outra, é necessário reabrir. O resumo é calculado na abertura. O nome da empresa mantém a grafia cadastrada na listagem e na prévia da edição (por exemplo, `IBM` permanece `IBM`).
 
 Exclusão e um menu para vários cadastros na mesma sessão são melhorias futuras. O armazenamento atual é JSON local; não há integração com banco de dados nesta versão.
 

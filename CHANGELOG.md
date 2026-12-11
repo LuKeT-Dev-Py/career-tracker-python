@@ -1,5 +1,9 @@
 # Histórico de evolução
 
+## Atualização de 11/12/2026
+
+- O autor [corrigiu a exibição do nome das empresas](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/267a2dfcd23ebedf7958d6c0b55a0ce92c41575c): a listagem e a prévia da edição preservam a grafia cadastrada. Por exemplo, `IBM` não vira `Ibm`. A gravação em JSON e a formatação do status não mudaram.
+
 ## Atualização de 07/12/2026
 
 - A [refatoração da validação de cargo](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/b98c20c28bf97d18068ab717f43e66296f21a8cb) centralizou em `preparar_cargo()` a regra usada no cadastro e na edição. A função remove espaços no início e no fim e retorna `None` quando o cargo fica em branco. O comportamento do menu foi mantido.
