@@ -199,7 +199,7 @@ while editar:
     valor = verificar_alteracao(oq_alterar)
 
     if valor == 1:
-        print(empresas_cadastradas[indice]['empresa'].capitalize())
+        print(empresas_cadastradas[indice]['empresa'])
         while True:
             nova_empresa = input('Qual empresa deseja por no lugar: ')
             nova_empresa = limpar_empresa(nova_empresa)

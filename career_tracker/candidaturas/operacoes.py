@@ -10,7 +10,7 @@ class EstruturaCandidaturasInvalida(ValueError):
     """O JSON foi lido, mas não representa uma lista de candidaturas."""
 
 def exibir_candidatura(empresa, status, cargo):
-    print(f'Empresa: {empresa.capitalize()} | Cargo: {cargo} | Status: {status.capitalize()}')
+    print(f'Empresa: {empresa} | Cargo: {cargo} | Status: {status.capitalize()}')
 
 def tratar_lista(lista):
 
