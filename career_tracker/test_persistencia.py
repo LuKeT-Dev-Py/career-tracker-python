@@ -35,33 +35,60 @@ class TestPersistencia(unittest.TestCase):
             timeout=5,
         )
 
-    def test_cadastro_edicao_e_recuperacao_em_novas_execucoes(self):
-        primeira = self.rodar("1", "São João", "Estágio", " ENVIADA ", "0")
-        self.assertEqual(primeira.returncode, 0, primeira.stderr)
-        self.assertIn("São João", self.arquivo.read_text(encoding="utf-8"))
+    def test_cadastro_grava_no_json(self):
+        resultado = self.rodar("1", "São João", "Estágio", " ENVIADA ", "0")
+
+        esperado = [{"empresa": "São João", "cargo": "Estágio", "status": "enviada"}]
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8")), esperado)
         self.assertFalse((self.raiz / self.arquivo.name).exists())
 
-        segunda = self.rodar(
-            "1", "Beta", "Dev Python", "enviada",
+    def test_cadastro_preserva_candidatura_anterior(self):
+        anterior = {"empresa": "São João", "cargo": "Estágio", "status": "enviada"}
+        self.arquivo.write_text(json.dumps([anterior]), encoding="utf-8")
+
+        resultado = self.rodar("1", "Beta", "Dev Python", "enviada", "0")
+
+        esperado = [anterior, {"empresa": "Beta", "cargo": "Dev Python", "status": "enviada"}]
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8")), esperado)
+
+    def test_edicao_atualiza_candidatura(self):
+        anterior = {"empresa": "São João", "cargo": "Estágio", "status": "enviada"}
+        outra = {"empresa": "Beta", "cargo": "Dev Python", "status": "enviada"}
+        self.arquivo.write_text(json.dumps([anterior, outra]), encoding="utf-8")
+
+        resultado = self.rodar(
+            "0",                        # continuar sem cadastrar
             "1", "1", "empresa", "Acme",
             "1", "cargo", "Estágio Python",
-            "1", "status", " Entrevista ", "0",
+            "1", "status", " Entrevista ",
+            "0",                        # encerrar a edição
         )
-        self.assertEqual(segunda.returncode, 0, segunda.stderr)
+
         esperado = [
+            {"empresa": "Acme", "cargo": "Estágio Python", "status": "entrevista"},
+            outra,
+        ]
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8")), esperado)
+
+    def test_abertura_recupera_candidaturas(self):
+        candidaturas = [
             {"empresa": "Acme", "cargo": "Estágio Python", "status": "entrevista"},
             {"empresa": "Beta", "cargo": "Dev Python", "status": "enviada"},
         ]
-        salvo = self.arquivo.read_bytes()
-        self.assertEqual(json.loads(salvo), esperado)
+        salvo = json.dumps(candidaturas)
+        self.arquivo.write_text(salvo, encoding="utf-8")
 
-        terceira = self.rodar("0", "0")
-        self.assertEqual(terceira.returncode, 0, terceira.stderr)
-        self.assertIn("Candidaturas recuperadas", terceira.stdout)
-        self.assertIn("Total de candidaturas: 2", terceira.stdout)
-        self.assertIn("Candidaturas em entrevista: 1", terceira.stdout)
-        self.assertIn("Empresa: Acme | Cargo: Estágio Python | Status: Entrevista", terceira.stdout)
-        self.assertEqual(self.arquivo.read_bytes(), salvo)
+        resultado = self.rodar("0", "0")
+
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("Candidaturas recuperadas", resultado.stdout)
+        self.assertIn("Total de candidaturas: 2", resultado.stdout)
+        self.assertIn("Candidaturas em entrevista: 1", resultado.stdout)
+        self.assertIn("Empresa: Acme | Cargo: Estágio Python | Status: Entrevista", resultado.stdout)
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), salvo)
 
     def test_primeiro_uso_sem_cadastro_nao_cria_arquivo(self):
         resultado = self.rodar("0")
@@ -69,46 +96,86 @@ class TestPersistencia(unittest.TestCase):
         self.assertFalse(self.arquivo.exists())
 
     def test_lista_vazia_valida_e_preservada(self):
-        self.arquivo.write_bytes(b"[]")
+        self.arquivo.write_text("[]", encoding="utf-8")
         resultado = self.rodar("0")
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertIn("Total de candidaturas: 0", resultado.stdout)
-        self.assertEqual(self.arquivo.read_bytes(), b"[]")
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), "[]")
 
-    def test_arquivo_invalido_encerra_sem_sobrescrever(self):
+    def verificar_arquivo_invalido(self, conteudo, mensagem, codificacao="utf-8"):
+        self.arquivo.write_text(conteudo, encoding=codificacao)
+
+        resultado = self.rodar()
+
+        self.assertEqual(resultado.returncode, 1)
+        self.assertIn(mensagem, resultado.stdout)
+        self.assertNotIn("Traceback", resultado.stderr)
+        self.assertEqual(self.arquivo.read_text(encoding=codificacao), conteudo)
+
+    def test_json_vazio_ou_malformado_e_preservado(self):
+        for conteudo in ("", "{invalido"):
+            with self.subTest(conteudo=conteudo):
+                self.verificar_arquivo_invalido(conteudo, "JSON inválido")
+
+    def test_json_com_dados_invalidos_e_preservado(self):
         casos = (
-            (b"", "JSON inválido"),
-            (b"{invalido", "JSON inválido"),
-            (b"null", "lista de candidaturas"),
-            (b"[1]", "objeto JSON"),
-            (b'[{"empresa":"Acme","cargo":"Dev"}]', "campo 'status'"),
-            (b'[{"empresa":"Acme","cargo":"Dev","status":"outro"}]', "status inválido"),
-            (b"\xff", "Não foi possível ler"),
+            ("null", "lista de candidaturas"),
+            ("[1]", "objeto JSON"),
+            ('[{"empresa":"Acme","cargo":"Dev"}]', "campo 'status'"),
+            ('[{"empresa":"Acme","cargo":"Dev","status":"outro"}]', "status inválido"),
         )
         for conteudo, mensagem in casos:
             with self.subTest(conteudo=conteudo):
-                self.arquivo.write_bytes(conteudo)
-                resultado = self.rodar()
-                self.assertEqual(resultado.returncode, 1)
-                self.assertIn(mensagem, resultado.stdout)
-                self.assertNotIn("Traceback", resultado.stderr)
-                self.assertEqual(self.arquivo.read_bytes(), conteudo)
+                self.verificar_arquivo_invalido(conteudo, mensagem)
 
-    def test_entrada_invalida_nao_altera_candidatura(self):
-        salvo = b'[{"empresa":"Acme","cargo":"Dev","status":"enviada"}]'
-        self.arquivo.write_bytes(salvo)
-        resultado = self.rodar("texto", "4", "0","1", "2", "1", "outro", "0")
+    def test_arquivo_com_codificacao_invalida_e_preservado(self):
+        conteudo = '[{"empresa":"São João","cargo":"Dev","status":"enviada"}]'
+        self.verificar_arquivo_invalido(conteudo, "Não foi possível ler", codificacao="latin-1")
+
+    def test_menu_rejeita_opcoes_invalidas(self):
+        resultado = self.rodar("texto", "4", "0")
+
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertIn("Digite um valor inteiro", resultado.stdout)
+        self.assertIn("Digite os valores 1, 2 ou 0", resultado.stdout)
+
+    def test_selecao_invalida_nao_altera_candidatura(self):
+        salvo = '[{"empresa":"Acme","cargo":"Dev","status":"enviada"}]'
+        self.arquivo.write_text(salvo, encoding="utf-8")
+
+        resultado = self.rodar(
+            "0",  # continuar sem cadastrar
+            "1",  # abrir a edição
+            "2",  # selecionar uma candidatura inexistente
+            "0",  # encerrar
+        )
+
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("Digite um valor valido para quantidade de vagas cadastradas.", resultado.stdout)
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), salvo)
+
+    def test_campo_invalido_nao_altera_candidatura(self):
+        salvo = '[{"empresa":"Acme","cargo":"Dev","status":"enviada"}]'
+        self.arquivo.write_text(salvo, encoding="utf-8")
+
+        resultado = self.rodar(
+            "0",      # continuar sem cadastrar
+            "1",      # abrir a edição
+            "1",      # escolher a primeira candidatura
+            "outro",  # informar um campo inválido
+            "0",      # encerrar
+        )
+
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertIn("Valor invalido.", resultado.stdout)
-        self.assertEqual(self.arquivo.read_bytes(), salvo)
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), salvo)
 
     def test_falha_na_substituicao_mantem_o_arquivo_anterior(self):
-        self.arquivo.write_bytes(b"[]")
+        self.arquivo.write_text("[]", encoding="utf-8")
         with patch("candidaturas.operacoes.os.replace", side_effect=PermissionError("sem acesso")):
             with self.assertRaises(PermissionError):
                 salvar_candidaturas([{"empresa": "Acme"}], self.arquivo)
-        self.assertEqual(self.arquivo.read_bytes(), b"[]")
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), "[]")
         self.assertFalse(list(self.projeto.glob(".*.tmp")))
 class TestResumoCandidaturas(unittest.TestCase):
     def test_resumo_com_empresa_repetida(self):
@@ -165,6 +232,18 @@ class TestNormalizarStatus(unittest.TestCase):
         teste2 = validar_status(teste1)
         self.assertEqual(teste1, esperado1)
         self.assertEqual(teste2, esperado2)
+
+    def test_rejeita_status_vazio(self):
+        status = normalizar_status("")
+
+        self.assertEqual(status, "")
+        self.assertEqual(validar_status(status), False)
+
+    def test_rejeita_status_invalido(self):
+        status = normalizar_status("aguardadndo")
+
+        self.assertEqual(status, "aguardadndo")
+        self.assertEqual(validar_status(status), False)
 
 if __name__ == "__main__":
     unittest.main()
