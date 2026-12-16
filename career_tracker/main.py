@@ -1,7 +1,7 @@
 import json
 
 from modulos import (
-    CAMINHO_CANDIDATURAS, EstruturaCandidaturasInvalida,
+    CAMINHO_CANDIDATURAS, STATUS_PERMITIDOS, EstruturaCandidaturasInvalida,
     carregar_candidaturas, empresa_preenchida, exibir_candidatura,
     limpar_empresa, normalizar_status, resumir_candidaturas,
     salvar_candidaturas, selecao_valida, tratar_lista, validar_status,
@@ -17,7 +17,13 @@ def gravar_alteracoes(candidaturas):
         raise SystemExit(1) from None
 
 
-status_validos = ('Opções de status: enviada, entrevista, recusada \n')
+status_validos = 'Opções de status:'
+separador = ' '
+for status_permitido in STATUS_PERMITIDOS:
+    status_validos += separador + status_permitido
+    separador = ', '
+status_validos += '\n'
+
 empresas_a_cadastrar = 1
 empresas_cadastradas = []
 try:
@@ -67,23 +73,18 @@ while True:
     elif escolha == 2:
         print(status_validos)
         status_filtro = input('Qual status deseja filtrar: ')
-        if status_filtro:
-            status_filtro_normal = normalizar_status(status_filtro)
-            status_valido = validar_status(status_filtro_normal)
-            if status_valido:
-                filtradas = filtrar_candidaturas_por_status(empresas_cadastradas, status_filtro_normal)
-                print(f"Candidaturas encontradas: {len(filtradas)}")
-                if not filtradas:
-                    print('Nenhuma candidatura com esse filtro.')
-                    continue
-                else:
-                    for n in filtradas:
-                        exibir_candidatura(n['empresa'], n['status'], n['cargo'])
-            else:
-                print('Status invalido.')
-        else:
-            print('Digite um Status.')
+        try:
+            filtradas = filtrar_candidaturas_por_status(empresas_cadastradas, status_filtro)
+        except ValueError as erro:
+            print(erro)
             continue
+
+        print(f'Candidaturas encontradas: {len(filtradas)}')
+        if not filtradas:
+            print('Nenhuma candidatura com esse filtro.')
+            continue
+        for candidatura in filtradas:
+            exibir_candidatura(candidatura['empresa'], candidatura['status'], candidatura['cargo'])
     elif escolha == 0:
         if len(empresas_cadastradas) == 0:
             print('Sessão encerrada.')
@@ -116,7 +117,6 @@ while empresas_a_cadastrar <= 1:
         else:
             cargo = preparar
 
-    contador = 0
     while True:
         print('')
         print(status_validos)
@@ -125,7 +125,6 @@ while empresas_a_cadastrar <= 1:
 
         if not validar_status(status):
             print("Status inválido. Tente novamente.")
-            contador += 1
             continue
         else:
             break

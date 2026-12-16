@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from validacoes.status import validar_status, normalizar_status
 from validacoes.cargo import preparar_cargo
 from candidaturas.operacoes import salvar_candidaturas, resumir_candidaturas, selecao_valida, filtrar_candidaturas_por_status
 
@@ -153,6 +154,15 @@ class TestPrepararCargo(unittest.TestCase):
         esperado2 = None
         teste1 = preparar_cargo(" Estágio Python")
         teste2 = preparar_cargo(" ")
+        self.assertEqual(teste1, esperado1)
+        self.assertEqual(teste2, esperado2)
+
+class TestNormalizarStatus(unittest.TestCase):
+    def test_normaliza_status(self):
+        esperado1 = 'entrevista'
+        esperado2 = True
+        teste1 = normalizar_status(' ENTREVISTA ')
+        teste2 = validar_status(teste1)
         self.assertEqual(teste1, esperado1)
         self.assertEqual(teste2, esperado2)
 

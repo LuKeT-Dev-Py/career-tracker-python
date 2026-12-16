@@ -7,5 +7,5 @@ from candidaturas.operacoes import (
 )
 from configuracoes import CAMINHO_CANDIDATURAS
 from validacoes.empresa import empresa_preenchida, limpar_empresa
-from validacoes.status import validar_status, normalizar_status
+from validacoes.status import STATUS_PERMITIDOS, validar_status, normalizar_status
 from validacoes.cargo import preparar_cargo

@@ -78,8 +78,10 @@ def carregar_candidaturas(caminho):
                 raise EstruturaCandidaturasInvalida(
                     f"A candidatura {numero} precisa de um texto válido no campo '{campo}'."
                 )
-        if not validar_status(candidatura["status"]):
+        status = normalizar_status(candidatura["status"])
+        if not validar_status(status):
             raise EstruturaCandidaturasInvalida(f"A candidatura {numero} tem um status inválido.")
+        candidatura["status"] = status
     return recuperado
 
 def resumir_candidaturas(lista):
@@ -88,10 +90,15 @@ def resumir_candidaturas(lista):
     return {"total": quantia, "entrevistas": entrevistas}
 
 def filtrar_candidaturas_por_status(lista, status):
-    normal_status = normalizar_status(status)
-    lista_d_candidatura = []
+    status_normalizado = normalizar_status(status)
+    if not status_normalizado:
+        raise ValueError('Digite um status.')
+    if not validar_status(status_normalizado):
+        raise ValueError('Status inválido.')
+
+    filtradas = []
     for candidatura in lista:
-        if candidatura['status'] == normal_status:
-            lista_d_candidatura.append(candidatura)
-    return lista_d_candidatura
+        if candidatura['status'] == status_normalizado:
+            filtradas.append(candidatura)
+    return filtradas
 
