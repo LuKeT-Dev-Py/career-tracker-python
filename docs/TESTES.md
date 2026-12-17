@@ -1,6 +1,6 @@
 # Testes do Career Tracker
 
-O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **11 testes em 5 classes**.
+O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **21 testes em 6 classes**.
 
 ## Como executar
 
@@ -19,13 +19,14 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 
 | Classe | Quantidade | O que verifica |
 | --- | --- | --- |
-| `TestPersistencia` | 6 testes | Cadastro, edição e recuperação em novas execuções; primeiro uso sem cadastro; lista vazia válida; arquivos inválidos sem sobrescrita; entradas inválidas sem alteração; falha simulada ao substituir o JSON. |
+| `TestPersistencia` | 13 testes | Cadastro e edição no JSON; preservação de registros anteriores; recuperação ao reabrir; primeiro uso sem cadastro; lista vazia válida; arquivos malformados, dados inválidos ou codificação inválida sem sobrescrita; rejeição de opções, seleções e campos inválidos; preservação do arquivo após falha na substituição. |
 | `TestResumoCandidaturas` | 1 teste | Resumo de três candidaturas, com uma entrevista e duas vagas da mesma empresa. |
 | `TestSelecaoCandidatura` | 1 teste | Com duas candidaturas, as escolhas `0`, `1` e `3` retornam `False`, `True` e `False`. |
 | `TestFiltroCandidaturas` | 2 testes | A busca por ` ENTREVISTA ` retorna somente as entrevistas na ordem original; uma busca válida sem correspondência retorna `[]`. Os dois testes chamam a função diretamente, sem passar pelo menu. |
 | `TestPrepararCargo` | 1 teste | `preparar_cargo()` remove o espaço inicial de um cargo válido e retorna `None` quando recebe só um espaço. |
+| `TestNormalizarStatus` | 3 testes | A entrada ` ENTREVISTA ` vira `entrevista` e é aceita. A string vazia e um status fora da lista são rejeitados. |
 
-Os casos de arquivos inválidos são avaliados por subtestes dentro de um método. Por isso, o total exibido pelo `unittest` é de 11 testes, mesmo havendo várias entradas verificadas.
+Alguns métodos usam subtestes para conferir várias entradas. O `unittest` conta cada método uma vez no total de 21 testes.
 
 Um resultado `OK` confirma as expectativas desses cenários na execução realizada. Ele não significa que todos os comportamentos possíveis estejam cobertos ou que a leitura detalhada da suíte tenha sido concluída.
 

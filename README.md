@@ -22,11 +22,11 @@ A suíte tem **11 testes automatizados em 5 classes**, com `unittest`. Ela verif
 
 Escrevi um teste em que a lista tem três candidaturas: **Aurora (entrevista)**, **Horizonte (enviada)** e **Ipê (entrevista)**. Ao passar ` ENTREVISTA `, a função deve devolver **Aurora e Ipê, nessa ordem**. Um único caso pega três erros: não normalizar a entrada, incluir um status diferente e reordenar o resultado.
 
-Também escrevi um [teste para quando o filtro não encontra nenhuma candidatura](career_tracker/test_persistencia.py#L142-L148): com uma candidatura enviada e outra em entrevista, buscar por `recusada` deve retornar `[]`.
+Também escrevi um [teste para quando o filtro não encontra nenhuma candidatura](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/3713f94b4f9c69f5db8d2d7b7dec054ce882cde9/career_tracker/test_persistencia.py#L211-L216): com uma candidatura enviada e outra em entrevista, buscar por `recusada` deve retornar `[]`.
 
 Os dois testes chamam a função diretamente. A [demonstração no terminal](#filtrar-por-status) mostra o filtro no menu, mas não faz parte desses dois testes automatizados.
 
-[Ver o teste que escrevi](career_tracker/test_persistencia.py#L130-L143) · [Ver o commit](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974)
+[Ver o teste que escrevi](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/3713f94b4f9c69f5db8d2d7b7dec054ce882cde9/career_tracker/test_persistencia.py#L200-L209) · [Ver o commit](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974)
 
 ### Como executar os testes
 
