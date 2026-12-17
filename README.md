@@ -12,7 +12,7 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Permite c
 
 [![Status dos testes automáticos na main](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml?query=branch%3Amain)
 
-A suíte tem **11 testes automatizados em 5 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
+A suíte tem **21 testes automatizados em 6 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
 
 - **Persistência:** cadastro, edição e recuperação em novas execuções. Os testes também verificam que um JSON inválido não é sobrescrito e que uma falha ao substituir o arquivo preserva os dados anteriores.
 - **Regras do programa:** resumo de candidaturas, limites da seleção e filtro por status.
