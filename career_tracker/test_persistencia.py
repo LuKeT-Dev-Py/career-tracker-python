@@ -62,7 +62,7 @@ class TestPersistencia(unittest.TestCase):
             "0",                        # continuar sem cadastrar
             "1", "1", "empresa", "Acme",
             "1", "cargo", "Estágio Python",
-            "1", "status", " Entrevista ",
+            "1", "status", "em análise", " Entrevista ",
             "0",                        # encerrar a edição
         )
 
@@ -70,6 +70,7 @@ class TestPersistencia(unittest.TestCase):
             {"empresa": "Acme", "cargo": "Estágio Python", "status": "entrevista"},
             outra,
         ]
+        self.assertIn("Status inválido. Tente novamente.", resultado.stdout)
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8")), esperado)
 
