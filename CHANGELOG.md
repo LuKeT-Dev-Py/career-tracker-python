@@ -1,5 +1,10 @@
 # Histórico de evolução
 
+## Atualização de 17/12/2026
+
+- O autor [ampliou o teste de integração da edição](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/2a1bb55f15c57fe2865ee1f263725027916999d1) para verificar que um status inválido gera aviso, permite uma nova tentativa e que o status válido subsequente é persistido sem alterar a outra candidatura.
+- [GitHub Actions: execução aprovada](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/50143165709). A suíte permanece com 21 testes em 6 classes; a alteração amplia a cobertura de um teste existente, sem mudar a lógica da aplicação.
+
 ## Atualização de 11/12/2026
 
 - O autor [corrigiu a exibição do nome das empresas](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/267a2dfcd23ebedf7958d6c0b55a0ce92c41575c): a listagem e a prévia da edição preservam a grafia cadastrada. Por exemplo, `IBM` não vira `Ibm`. A gravação em JSON e a formatação do status não mudaram.
