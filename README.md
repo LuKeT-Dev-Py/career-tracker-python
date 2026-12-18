@@ -110,6 +110,24 @@ O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteú
 Se você usava uma versão antiga que gravava em outra pasta, confira a localização e o conteúdo do arquivo antes de copiá-lo para a pasta atual.
 
 
+### Demonstração: recusar JSON malformado
+
+**Use uma cópia separada, sem dados pessoais.** Em um terminal Linux, clone o repositório em uma pasta nova:
+
+```bash
+git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git career-tracker-json-demo
+cd career-tracker-json-demo/career_tracker
+printf '{' > candidaturas_treino.json
+python3 main.py
+echo $?
+cat candidaturas_treino.json
+```
+
+**Resultado esperado antes da execução:** o programa avisa `O arquivo está vazio ou contém JSON inválido.`, encerra antes de mostrar o menu (código de saída `1`) e mantém o arquivo contendo somente `{`, sem sobrescrevê-lo.
+
+**Resultado conferido pelo assistente em 18/12/2026 (Python 3.12.16):** os três comportamentos foram confirmados; o arquivo permaneceu com exatamente um byte (`{`).
+
+
 ## Organização do código
 
 | Arquivo | Responsabilidade |
