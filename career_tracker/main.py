@@ -211,7 +211,7 @@ while editar:
                 break
 
     if valor == 2:
-        print(empresas_cadastradas[indice]['cargo'].capitalize())
+        print(empresas_cadastradas[indice]['cargo'])
         while True:
             while True:
                 novo_cargo = input('Digite o novo cargo para essa empresa: ')
