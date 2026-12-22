@@ -91,6 +91,25 @@ class TestPersistencia(unittest.TestCase):
         self.assertIn("Empresa: Acme | Cargo: Estágio Python | Status: Entrevista", resultado.stdout)
         self.assertEqual(self.arquivo.read_text(encoding="utf-8"), salvo)
 
+    def test_filtro_por_status_preserva_json(self):
+        candidaturas = [
+            {"empresa": "Acme", "cargo": "Estágio Python", "status": "entrevista"},
+            {"empresa": "Beta", "cargo": "Dev Python", "status": "enviada"},
+        ]
+        conteudo_original = json.dumps(candidaturas)
+        self.arquivo.write_text(conteudo_original, encoding="utf-8")
+
+        resultado = self.rodar("2", " ENTREVISTA ", "0", "0")
+
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn(
+            "Candidaturas encontradas: 1\n"
+            "Empresa: Acme | Cargo: Estágio Python | Status: Entrevista\n"
+            "\n=== Menu ===",
+            resultado.stdout,
+        )
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), conteudo_original)
+
     def test_primeiro_uso_sem_cadastro_nao_cria_arquivo(self):
         resultado = self.rodar("0")
         self.assertEqual(resultado.returncode, 0, resultado.stderr)

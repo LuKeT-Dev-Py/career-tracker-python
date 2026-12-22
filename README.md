@@ -12,7 +12,7 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Permite c
 
 [![Status dos testes automáticos na main](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml?query=branch%3Amain)
 
-A suíte tem **21 testes automatizados em 6 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
+A suíte tem **22 testes automatizados em 6 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
 
 - **Persistência:** cadastro, edição e recuperação em novas execuções. Os testes também verificam que um JSON inválido não é sobrescrito e que uma falha ao substituir o arquivo preserva os dados anteriores.
 - **Regras do programa:** resumo de candidaturas, limites da seleção e filtro por status.
@@ -104,6 +104,10 @@ Para apenas consultar e encerrar, escolha `0` nos dois menus. Se optar por cadas
 ## Armazenamento dos dados
 
 O programa lê e grava `career_tracker/candidaturas_treino.json`. O caminho é definido a partir da pasta do código; iniciar o script de outro diretório não muda o destino. Esse arquivo é local, é criado durante o uso e está no `.gitignore`.
+
+- **Caminho** — `configuracoes.py` define `CAMINHO_CANDIDATURAS` para `candidaturas_treino.json` na pasta `career_tracker/`.
+- **Leitura na abertura** — `main.py` chama `carregar_candidaturas()` de `candidaturas/operacoes.py`, que abre o arquivo com `open()` e lê o JSON com `json.load()`.
+- **Gravação após uma edição válida** — `main.py` atualiza a lista e chama `gravar_alteracoes()`, que passa a lista e o caminho para `salvar_candidaturas()` de `candidaturas/operacoes.py`. A função grava com `json.dump()` em um arquivo temporário e substitui o JSON com `os.replace()`.
 
 O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteúdo `[]` é uma lista vazia válida. Arquivos sem conteúdo, malformados ou com registros incompatíveis são recusados antes de qualquer gravação. Para salvar, o programa escreve em um arquivo temporário e depois substitui o anterior.
 
