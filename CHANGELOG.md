@@ -1,5 +1,12 @@
 # Histórico de evolução
 
+## Atualização de 23/12/2026
+
+- O autor [reorganizou os módulos em pastas com auxílio de IA](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/fdac5082ff4b27657fb868c6e31ac36e2fa7c354): `configuracao/` centraliza caminhos e importações, `dados/` guarda o JSON local e `testes/` reúne a suíte; `candidaturas/` e `validacoes/` mantêm suas responsabilidades.
+- Por padrão, o arquivo de candidaturas fica em `dados/`. Se existir apenas no caminho antigo, ao lado de `main.py`, continua sendo utilizado; se ambos existirem, o arquivo de `dados/` tem prioridade. Não há migração automática dos dados.
+- O comando atual é `python3 -B -m unittest -v testes.test_persistencia` dentro de `career_tracker/`. [GitHub Actions: execução aprovada](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/51409181279); a suíte permanece com 22 testes em 6 classes e a aplicação continua usando JSON.
+- O assistente conferiu os 22 testes com Python 3.12.16 e, em cópias temporárias, os caminhos novo e legado, a prioridade quando ambos existem e a recusa de JSON malformado. A revisão de documentação não alterou código, testes ou dados.
+
 ## Atualização de 22/12/2026
 
 - O autor [documentou o fluxo de persistência e acrescentou um teste de integração](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/0f2abf4074f640e9d25e0d93fc825836356c9aac) que percorre o menu do filtro por status, confere a candidatura exibida no trecho da consulta e verifica que o conteúdo do JSON permanece idêntico ao original.

@@ -2,11 +2,11 @@
 
 Aplicação de terminal em Python para organizar candidaturas a vagas. Permite cadastrar empresa, cargo e status, consultar os registros e atualizar uma candidatura conforme o processo seletivo avança. Os dados ficam em um arquivo JSON local e são recuperados na próxima execução.
 
-É meu projeto principal de estudo em Python. Começou com registros em memória e evoluiu para persistência entre sessões, tratamento de erros e testes automatizados. O histórico registra minhas implementações e as contribuições feitas com apoio de IA.
+É meu projeto principal de estudo em Python. Começou com registros em memória e evoluiu para persistência entre sessões, tratamento de erros, organização modular e testes automatizados. O histórico registra minhas implementações e as contribuições feitas com apoio de IA.
 
 **Em desenvolvimento · Python 3.12+ · JSON · unittest**
 
-[Ver os testes](#testes) · [Como executar](#como-executar) · [Ver o filtro no terminal](#filtrar-por-status)
+[Ver os testes](#testes) · [Como executar](#como-executar) · [Estrutura do projeto](#organização-do-código) · [Ver o filtro no terminal](#filtrar-por-status)
 
 ## Testes
 
@@ -111,7 +111,9 @@ O programa lê e grava `career_tracker/dados/candidaturas_treino.json`. O caminh
 
 O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteúdo `[]` é uma lista vazia válida. Arquivos sem conteúdo, malformados ou com registros incompatíveis são recusados antes de qualquer gravação. Para salvar, o programa escreve em um arquivo temporário e depois substitui o anterior.
 
-Se o JSON ainda estiver ao lado de `main.py`, o programa continua usando esse arquivo até você movê-lo para `dados/`. Se houver um arquivo nos dois locais, o arquivo de `dados/` tem prioridade.
+Se o JSON ainda estiver ao lado de `main.py`, o programa continua usando esse arquivo até você movê-lo para `dados/`. Se houver um arquivo nos dois locais, o arquivo de `dados/` tem prioridade. O programa não combina os dois arquivos nem migra os dados automaticamente. Antes de mover um arquivo antigo, confira seu conteúdo e mantenha uma cópia de segurança.
+
+**Verificação em 23/12/2026:** o assistente conferiu cadastro e reabertura em cópias temporárias com dados fictícios. O primeiro cadastro criou o JSON em `dados/`; com somente o arquivo antigo, o programa gravou nele; com os dois arquivos presentes, gravou em `dados/` e preservou o antigo sem alterações.
 
 
 ### Demonstração: recusar JSON malformado
@@ -129,10 +131,22 @@ cat dados/candidaturas_treino.json
 
 **Resultado esperado antes da execução:** o programa avisa `O arquivo está vazio ou contém JSON inválido.`, encerra antes de mostrar o menu (código de saída `1`) e mantém o arquivo contendo somente `{`, sem sobrescrevê-lo.
 
-**Resultado conferido pelo assistente em 18/12/2026 (Python 3.12.16):** os três comportamentos foram confirmados; o arquivo permaneceu com exatamente um byte (`{`).
+**Resultado conferido pelo assistente em 18/12/2026 (Python 3.12.16, antes da reorganização dos diretórios):** os três comportamentos foram confirmados; o arquivo permaneceu com exatamente um byte (`{`). A demonstração foi repetida em 23/12/2026 na nova estrutura, com o mesmo resultado.
 
 
 ## Organização do código
+
+A reorganização de 23/12 separa configurações, dados locais, operações de candidaturas, regras de validação e testes. Isso facilita encontrar e revisar cada parte sem misturar o código com os registros pessoais.
+
+```text
+career_tracker/
+├── main.py                  # Entrada e menus
+├── candidaturas/            # Operações e persistência JSON
+├── configuracao/            # Caminhos e importações
+├── dados/                   # Arquivos JSON locais (ignorados pelo Git)
+├── testes/                  # Testes unitários e de integração
+└── validacoes/              # Regras de entrada
+```
 
 | Arquivo | Responsabilidade |
 | --- | --- |
