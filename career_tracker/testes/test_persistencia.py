@@ -7,6 +7,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+# Permite rodar este arquivo diretamente pelo VS Code.
+pasta_projeto = Path(__file__).resolve().parent.parent
+if not __package__:
+    sys.path.insert(0, str(pasta_projeto))
+
 from validacoes.status import validar_status, normalizar_status
 from validacoes.cargo import preparar_cargo
 from candidaturas.operacoes import salvar_candidaturas, resumir_candidaturas, selecao_valida, filtrar_candidaturas_por_status
@@ -17,12 +22,13 @@ class TestPersistencia(unittest.TestCase):
         self.addCleanup(pasta.cleanup)
         self.raiz = Path(pasta.name)
         self.projeto = self.raiz / "career_tracker"
-        origem = Path(__file__).resolve().parent
+        origem = pasta_projeto
         for arquivo in origem.rglob("*.py"):
             destino = self.projeto / arquivo.relative_to(origem)
             destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(arquivo, destino)
-        self.arquivo = self.projeto / "candidaturas_treino.json"
+        self.arquivo = self.projeto / "dados" / "candidaturas_treino.json"
+        self.arquivo.parent.mkdir()
 
     def rodar(self, *entradas):
         return subprocess.run(
@@ -42,6 +48,7 @@ class TestPersistencia(unittest.TestCase):
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
         self.assertEqual(json.loads(self.arquivo.read_text(encoding="utf-8")), esperado)
         self.assertFalse((self.raiz / self.arquivo.name).exists())
+        self.assertFalse((self.projeto / self.arquivo.name).exists())
 
     def test_cadastro_preserva_candidatura_anterior(self):
         anterior = {"empresa": "São João", "cargo": "Estágio", "status": "enviada"}
@@ -196,7 +203,7 @@ class TestPersistencia(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 salvar_candidaturas([{"empresa": "Acme"}], self.arquivo)
         self.assertEqual(self.arquivo.read_text(encoding="utf-8"), "[]")
-        self.assertFalse(list(self.projeto.glob(".*.tmp")))
+        self.assertFalse(list(self.arquivo.parent.glob(".*.tmp")))
 class TestResumoCandidaturas(unittest.TestCase):
     def test_resumo_com_empresa_repetida(self):
         candidaturas = [

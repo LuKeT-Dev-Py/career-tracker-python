@@ -1,6 +1,10 @@
 # Testes do Career Tracker
 
+<<<<<<< HEAD
 O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **22 testes em 6 classes**.
+=======
+O arquivo [career_tracker/testes/test_persistencia.py](../career_tracker/testes/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **22 testes em 6 classes**.
+>>>>>>> d162fee (Reorganização da distribuição dos modulos em pastas para melhorar a legibilidade do projeto. (Feito com Auxilio de IA))
 
 ## Como executar
 
@@ -8,10 +12,12 @@ A partir da raiz do repositório:
 
 ```bash
 cd career_tracker
-python3 -B -m unittest -v test_persistencia
+python3 -B -m unittest -v testes.test_persistencia
 ```
 
-Se você já estiver na pasta `career_tracker`, execute somente a segunda linha. No Windows, use `py -B -m unittest -v test_persistencia` na mesma pasta. O projeto requer Python 3.12 ou superior.
+Se você já estiver na pasta `career_tracker`, execute somente a segunda linha. No Windows, use `py` no lugar de `python3`. O projeto requer Python 3.12 ou superior.
+
+Para descobrir os testes a partir da raiz do repositório, execute `python3 -B -m unittest discover -s career_tracker -v`.
 
 Os testes de integração preparam uma cópia do código e arquivos fictícios em diretórios temporários. A suíte não precisa de um JSON de candidaturas real nem altera o arquivo local do programa.
 
@@ -19,7 +25,11 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 
 | Classe | Quantidade | O que verifica |
 | --- | --- | --- |
+<<<<<<< HEAD
 | `TestPersistencia` | 14 testes | Cadastro e edição no JSON, incluindo nova tentativa após status inválido; preservação de registros anteriores; filtro por status sem alterar o JSON; recuperação ao reabrir; primeiro uso sem cadastro; lista vazia válida; arquivos malformados, dados inválidos ou codificação inválida sem sobrescrita; rejeição de opções, seleções e campos inválidos; preservação do arquivo após falha na substituição. |
+=======
+| `TestPersistencia` | 14 testes | Cadastro e edição no JSON, incluindo nova tentativa após status inválido; preservação de registros anteriores; recuperação ao reabrir; filtro pelo menu sem alterar o JSON; primeiro uso sem cadastro; lista vazia válida; arquivos malformados, dados inválidos ou codificação inválida sem sobrescrita; rejeição de opções, seleções e campos inválidos; preservação do arquivo após falha na substituição. |
+>>>>>>> d162fee (Reorganização da distribuição dos modulos em pastas para melhorar a legibilidade do projeto. (Feito com Auxilio de IA))
 | `TestResumoCandidaturas` | 1 teste | Resumo de três candidaturas, com uma entrevista e duas vagas da mesma empresa. |
 | `TestSelecaoCandidatura` | 1 teste | Com duas candidaturas, as escolhas `0`, `1` e `3` retornam `False`, `True` e `False`. |
 | `TestFiltroCandidaturas` | 2 testes | A busca por ` ENTREVISTA ` retorna somente as entrevistas na ordem original; uma busca válida sem correspondência retorna `[]`. Os dois testes chamam a função diretamente, sem passar pelo menu. |
@@ -28,8 +38,11 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 
 **Nova tentativa na edição de status:** o [teste de integração `test_edicao_atualiza_candidatura`](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/2a1bb55f15c57fe2865ee1f263725027916999d1/career_tracker/test_persistencia.py#L56-L75) envia primeiro `em análise` e depois ` Entrevista `. Ele confere a mensagem de status inválido, o encerramento sem erro e o JSON final com `entrevista`, preservando a outra candidatura.
 
+<<<<<<< HEAD
 **Filtro por status sem alterar o JSON:** o [teste de integração `test_filtro_por_status_preserva_json`](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/0f2abf4074f640e9d25e0d93fc825836356c9aac/career_tracker/test_persistencia.py#L94-L111) envia `2`, ` ENTREVISTA `, `0`, `0` ao menu. Confere a saída com exatamente uma candidatura (Acme em entrevista) no trecho do filtro, o retorno ao menu, o código de saída `0` e a igualdade do conteúdo do JSON fictício antes e depois da consulta.
 
+=======
+>>>>>>> d162fee (Reorganização da distribuição dos modulos em pastas para melhorar a legibilidade do projeto. (Feito com Auxilio de IA))
 Alguns métodos usam subtestes para conferir várias entradas. O `unittest` conta cada método uma vez no total de 22 testes.
 
 Um resultado `OK` confirma as expectativas desses cenários na execução realizada. Ele não significa que todos os comportamentos possíveis estejam cobertos ou que a leitura detalhada da suíte tenha sido concluída.

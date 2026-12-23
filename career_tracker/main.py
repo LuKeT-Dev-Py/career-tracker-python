@@ -1,6 +1,6 @@
 import json
 
-from modulos import (
+from configuracao.modulos import (
     CAMINHO_CANDIDATURAS, STATUS_PERMITIDOS, EstruturaCandidaturasInvalida,
     carregar_candidaturas, empresa_preenchida, exibir_candidatura,
     limpar_empresa, normalizar_status, resumir_candidaturas,

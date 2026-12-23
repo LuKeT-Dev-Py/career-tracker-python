@@ -35,7 +35,7 @@ Para registrar a conclusão, o autor precisa conseguir explicar a preparação, 
 Dentro de `career_tracker`, execute:
 
 ```bash
-python3 -B -m unittest -v test_persistencia
+python3 -B -m unittest -v testes.test_persistencia
 ```
 
 As execuções já registradas estão no [guia dos testes](TESTES.md#registros-de-execução). Uma nova execução ou etapa de estudo deve ser registrada com sua data e resultado, sem presumir a compreensão de toda a suíte.

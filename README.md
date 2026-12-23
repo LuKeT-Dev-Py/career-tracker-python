@@ -33,13 +33,13 @@ Os dois testes chamam a função diretamente. A [demonstração no terminal](#fi
 Na pasta `career_tracker`, rode a suíte completa:
 
 ```bash
-python3 -B -m unittest -v test_persistencia
+python3 -B -m unittest -v testes.test_persistencia
 ```
 
 Para executar só o teste em destaque:
 
 ```bash
-python3 -B -m unittest -v test_persistencia.TestFiltroCandidaturas.test_filtra_entrevistas_na_ordem_original
+python3 -B -m unittest -v testes.test_persistencia.TestFiltroCandidaturas.test_filtra_entrevistas_na_ordem_original
 ```
 
 No Windows, use `py` no lugar de `python3`. Os testes de integração usam arquivos fictícios em diretórios temporários e não alteram o JSON de uso pessoal.
@@ -103,15 +103,15 @@ Para apenas consultar e encerrar, escolha `0` nos dois menus. Se optar por cadas
 
 ## Armazenamento dos dados
 
-O programa lê e grava `career_tracker/candidaturas_treino.json`. O caminho é definido a partir da pasta do código; iniciar o script de outro diretório não muda o destino. Esse arquivo é local, é criado durante o uso e está no `.gitignore`.
+O programa lê e grava `career_tracker/dados/candidaturas_treino.json`. O caminho é definido a partir da pasta do código; iniciar o script de outro diretório não muda o destino. Esse arquivo é local, é criado durante o uso e está no `.gitignore`.
 
-- **Caminho** — `configuracoes.py` define `CAMINHO_CANDIDATURAS` para `candidaturas_treino.json` na pasta `career_tracker/`.
+- **Caminho** — `configuracao/configuracoes.py` define `CAMINHO_CANDIDATURAS` para `candidaturas_treino.json` na pasta `dados/`.
 - **Leitura na abertura** — `main.py` chama `carregar_candidaturas()` de `candidaturas/operacoes.py`, que abre o arquivo com `open()` e lê o JSON com `json.load()`.
 - **Gravação após uma edição válida** — `main.py` atualiza a lista e chama `gravar_alteracoes()`, que passa a lista e o caminho para `salvar_candidaturas()` de `candidaturas/operacoes.py`. A função grava com `json.dump()` em um arquivo temporário e substitui o JSON com `os.replace()`.
 
 O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteúdo `[]` é uma lista vazia válida. Arquivos sem conteúdo, malformados ou com registros incompatíveis são recusados antes de qualquer gravação. Para salvar, o programa escreve em um arquivo temporário e depois substitui o anterior.
 
-Se você usava uma versão antiga que gravava em outra pasta, confira a localização e o conteúdo do arquivo antes de copiá-lo para a pasta atual.
+Se o JSON ainda estiver ao lado de `main.py`, o programa continua usando esse arquivo até você movê-lo para `dados/`. Se houver um arquivo nos dois locais, o arquivo de `dados/` tem prioridade.
 
 
 ### Demonstração: recusar JSON malformado
@@ -121,10 +121,10 @@ Se você usava uma versão antiga que gravava em outra pasta, confira a localiza
 ```bash
 git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git career-tracker-json-demo
 cd career-tracker-json-demo/career_tracker
-printf '{' > candidaturas_treino.json
+printf '{' > dados/candidaturas_treino.json
 python3 main.py
 echo $?
-cat candidaturas_treino.json
+cat dados/candidaturas_treino.json
 ```
 
 **Resultado esperado antes da execução:** o programa avisa `O arquivo está vazio ou contém JSON inválido.`, encerra antes de mostrar o menu (código de saída `1`) e mantém o arquivo contendo somente `{`, sem sobrescrevê-lo.
@@ -138,10 +138,11 @@ cat candidaturas_treino.json
 | --- | --- |
 | [main.py](career_tracker/main.py) | Recuperação inicial, menus, cadastro e edição. |
 | [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Leitura e gravação JSON, validação da estrutura, seleção, resumo e filtro por status. |
-| [configuracoes.py](career_tracker/configuracoes.py) | Caminho do arquivo de candidaturas. |
+| [configuracao/configuracoes.py](career_tracker/configuracao/configuracoes.py) | Caminho do arquivo de candidaturas. |
+| [configuracao/modulos.py](career_tracker/configuracao/modulos.py) | Importações utilizadas pelo programa principal. |
+| [dados/](career_tracker/dados) | Arquivo JSON local de candidaturas. |
+| [testes/test_persistencia.py](career_tracker/testes/test_persistencia.py) | Testes com `unittest`, incluindo execuções do programa em subprocessos. |
 | [validacoes/](career_tracker/validacoes) | Limpeza do nome da empresa, [validação de cargo](career_tracker/validacoes/cargo.py) e normalização e validação do status. |
-| [modulos.py](career_tracker/modulos.py) | Importações utilizadas pelo programa principal. |
-| [test_persistencia.py](career_tracker/test_persistencia.py) | Testes com `unittest`, incluindo execuções do programa em subprocessos. |
 
 ## Uso de IA e acompanhamento dos testes
 

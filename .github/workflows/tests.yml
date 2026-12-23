@@ -25,4 +25,4 @@ jobs:
           python-version: '3.12'
       - name: Rodar a suíte de testes
         working-directory: career_tracker
-        run: python -B -m unittest -v test_persistencia
+        run: python -B -m unittest -v testes.test_persistencia
