@@ -1,6 +1,6 @@
 # Testes do Career Tracker
 
-O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **21 testes em 6 classes**.
+O arquivo [career_tracker/test_persistencia.py](../career_tracker/test_persistencia.py) reúne os testes automatizados da versão atual. A suíte usa `unittest`, da biblioteca padrão, e contém **22 testes em 6 classes**.
 
 ## Como executar
 
@@ -19,7 +19,7 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 
 | Classe | Quantidade | O que verifica |
 | --- | --- | --- |
-| `TestPersistencia` | 13 testes | Cadastro e edição no JSON, incluindo nova tentativa após status inválido; preservação de registros anteriores; recuperação ao reabrir; primeiro uso sem cadastro; lista vazia válida; arquivos malformados, dados inválidos ou codificação inválida sem sobrescrita; rejeição de opções, seleções e campos inválidos; preservação do arquivo após falha na substituição. |
+| `TestPersistencia` | 14 testes | Cadastro e edição no JSON, incluindo nova tentativa após status inválido; preservação de registros anteriores; filtro por status sem alterar o JSON; recuperação ao reabrir; primeiro uso sem cadastro; lista vazia válida; arquivos malformados, dados inválidos ou codificação inválida sem sobrescrita; rejeição de opções, seleções e campos inválidos; preservação do arquivo após falha na substituição. |
 | `TestResumoCandidaturas` | 1 teste | Resumo de três candidaturas, com uma entrevista e duas vagas da mesma empresa. |
 | `TestSelecaoCandidatura` | 1 teste | Com duas candidaturas, as escolhas `0`, `1` e `3` retornam `False`, `True` e `False`. |
 | `TestFiltroCandidaturas` | 2 testes | A busca por ` ENTREVISTA ` retorna somente as entrevistas na ordem original; uma busca válida sem correspondência retorna `[]`. Os dois testes chamam a função diretamente, sem passar pelo menu. |
@@ -28,7 +28,9 @@ Os testes de integração preparam uma cópia do código e arquivos fictícios e
 
 **Nova tentativa na edição de status:** o [teste de integração `test_edicao_atualiza_candidatura`](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/2a1bb55f15c57fe2865ee1f263725027916999d1/career_tracker/test_persistencia.py#L56-L75) envia primeiro `em análise` e depois ` Entrevista `. Ele confere a mensagem de status inválido, o encerramento sem erro e o JSON final com `entrevista`, preservando a outra candidatura.
 
-Alguns métodos usam subtestes para conferir várias entradas. O `unittest` conta cada método uma vez no total de 21 testes.
+**Filtro por status sem alterar o JSON:** o [teste de integração `test_filtro_por_status_preserva_json`](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/0f2abf4074f640e9d25e0d93fc825836356c9aac/career_tracker/test_persistencia.py#L94-L111) envia `2`, ` ENTREVISTA `, `0`, `0` ao menu. Confere a saída com exatamente uma candidatura (Acme em entrevista) no trecho do filtro, o retorno ao menu, o código de saída `0` e a igualdade do conteúdo do JSON fictício antes e depois da consulta.
+
+Alguns métodos usam subtestes para conferir várias entradas. O `unittest` conta cada método uma vez no total de 22 testes.
 
 Um resultado `OK` confirma as expectativas desses cenários na execução realizada. Ele não significa que todos os comportamentos possíveis estejam cobertos ou que a leitura detalhada da suíte tenha sido concluída.
 
@@ -42,6 +44,8 @@ Um resultado `OK` confirma as expectativas desses cenários na execução realiz
 - O autor acrescentou o [teste de validação de cargo](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e77e5683412eb274ec1b14a11956f8ee7fe41824) em 08/12, cobrindo um cargo válido com espaço inicial e uma entrada em branco.
 
 - Em 17/12, o autor [ampliou o teste de edição](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/2a1bb55f15c57fe2865ee1f263725027916999d1) e conferiu, com apoio de IA na investigação de uma falha do próprio teste, a rejeição de um status inválido seguida de uma nova tentativa. A alteração ampliou um teste existente; não acrescentou outro método.
+
+- Em 22/12, o autor [acrescentou o teste de integração do filtro](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/0f2abf4074f640e9d25e0d93fc825836356c9aac), conferindo que o resultado do filtro corresponde à candidatura esperada e que o JSON permanece inalterado. A suíte passou a ter 22 testes em 6 classes.
 
 Essas contribuições devem ser consideradas individualmente. A origem da suíte inicial não atribui automaticamente à IA todos os testes posteriores, e a presença dos arquivos no repositório não declara domínio independente de todo o código pelo autor.
 
@@ -57,6 +61,8 @@ Essas contribuições devem ser consideradas individualmente. A origem da suíte
 | 04/12/2026 | Autor | Confirmou a execução local do novo teste de filtro sem correspondência. |
 | 08/12/2026 | GitHub Actions | [11 testes aprovados com Python 3.12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/48137552938), incluindo a validação de cargo. |
 | 17/12/2026 | GitHub Actions | [Execução aprovada](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/50143165709) no commit `2a1bb55`, com a suíte de 21 testes em 6 classes e o cenário de nova tentativa na edição. |
+
+| 22/12/2026 | GitHub Actions | [22 testes aprovados com Python 3.12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/51152675676) no commit `0f2abf4`, incluindo o filtro que preserva o JSON. |
 
 Na revisão de 27/11, o assistente também conferiu a demonstração do README: cadastrar, editar o status, encerrar e reabrir o programa a partir de outra pasta, mantendo o registro e recuperando a entrevista.
 

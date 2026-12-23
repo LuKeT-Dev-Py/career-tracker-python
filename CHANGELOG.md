@@ -1,5 +1,10 @@
 # Histórico de evolução
 
+## Atualização de 22/12/2026
+
+- O autor [documentou o fluxo de persistência e acrescentou um teste de integração](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/0f2abf4074f640e9d25e0d93fc825836356c9aac) que percorre o menu do filtro por status, confere a candidatura exibida no trecho da consulta e verifica que o conteúdo do JSON permanece idêntico ao original.
+- [GitHub Actions: execução aprovada](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/51152675676). A suíte passou a reunir 22 testes em 6 classes. A aplicação continua usando JSON; não houve alteração da lógica do programa.
+
 ## Atualização de 17/12/2026
 
 - O autor [ampliou o teste de integração da edição](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/2a1bb55f15c57fe2865ee1f263725027916999d1) para verificar que um status inválido gera aviso, permite uma nova tentativa e que o status válido subsequente é persistido sem alterar a outra candidatura.
