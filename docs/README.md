@@ -1,16 +1,18 @@
 # Documentação do Career Tracker
 
-Para executar o programa e experimentar a recuperação das candidaturas, comece pelo [README principal](../README.md).
+Para executar a aplicação com PostgreSQL, comece pelo [README principal](../README.md). A partir de 28/12/2026, o fluxo ativo usa PostgreSQL; os registros da fase JSON são históricos.
 
 ## Referências atuais
 
 | Documento | O que consultar |
 | --- | --- |
-| [Guia dos testes](TESTES.md) | Comando atual, cenários cobertos, contribuições e registros de execução. |
+| [Guia dos testes](TESTES.md) | Teste de integração PostgreSQL, execução local e situação da suíte e do CI. |
 | [Análise guiada dos testes](revisao-guiada-test_persistencia.md) | Plano original de estudo e avanços documentados, com revisão completa ainda sem confirmação. |
 | [CHANGELOG](../CHANGELOG.md) | Versões publicadas e alterações posteriores na branch principal. |
 
 ## Registros de evolução
+
+A versão JSON, com seus exemplos e testes, está preservada no [README de 23/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/dd43857074ac3471b26f1e39e72c83c0d573553f/README.md) e no [guia anterior dos testes](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/dd43857074ac3471b26f1e39e72c83c0d573553f/docs/TESTES.md).
 
 Estes documentos descrevem o código e os resultados de cada etapa. Arquivos, comandos e limitações citados nos registros antigos podem ter mudado; para usar a versão atual, siga o README principal.
 

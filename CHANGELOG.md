@@ -1,5 +1,13 @@
 # Histórico de evolução
 
+## Atualização de 28/12/2026 — integração PostgreSQL
+
+- [Integração publicada pelo autor](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/6a61d0de4d1ad43ba6f0c6b825ff9527c3178c4d): o programa principal passou a cadastrar, listar, filtrar e atualizar status no PostgreSQL por meio do Psycopg e de consultas parametrizadas.
+- Cadastro associado a uma vaga existente e edição pelo ID real da candidatura; a data é preenchida no cadastro. A geração de IDs pelo banco fica para a V1.
+- A organização passou a usar `config/`, `candidaturas/postgres.py` e `testes/teste_postgres.py`; o JSON deixa de ser o armazenamento ativo do menu.
+- O teste de integração com um banco separado verificou cadastro e atualização em conexões distintas. O autor relatou `Ran 1 test in 0.031s` e `OK` no VS Code. A [execução do CI](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52356847981) falhou na importação da suíte anterior; a adaptação fica para a V1.
+- Documentação e perfil atualizados com apoio de IA para refletir a integração, sem alterações de código, testes ou configurações do projeto. Os registros anteriores descrevem a fase JSON.
+
 ## Atualização de 23/12/2026
 
 - O autor [reorganizou os módulos em pastas com auxílio de IA](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/fdac5082ff4b27657fb868c6e31ac36e2fa7c354): `configuracao/` centraliza caminhos e importações, `dados/` guarda o JSON local e `testes/` reúne a suíte; `candidaturas/` e `validacoes/` mantêm suas responsabilidades.

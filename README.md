@@ -1,179 +1,150 @@
 # Career Tracker
 
-Aplicação de terminal em Python para organizar candidaturas a vagas. Permite cadastrar empresa, cargo e status, consultar os registros e atualizar uma candidatura conforme o processo seletivo avança. Os dados ficam em um arquivo JSON local e são recuperados na próxima execução.
+Aplicação de terminal em Python para organizar candidaturas a vagas. Na versão atual, o programa consulta e registra candidaturas em um banco **PostgreSQL**, usando o driver **Psycopg** e consultas SQL parametrizadas.
 
-É meu projeto principal de estudo em Python. Começou com registros em memória e evoluiu para persistência entre sessões, tratamento de erros, organização modular e testes automatizados. O histórico registra minhas implementações e as contribuições feitas com apoio de IA.
+É meu projeto principal de estudo em Python. Começou com registros em memória, evoluiu para JSON e agora integra um banco relacional. O histórico registra minhas implementações e as contribuições feitas com apoio de IA.
 
-**Em desenvolvimento · Python 3.12+ · JSON · unittest**
+**Em desenvolvimento (Passo 9 concluído; preparação da V1) · Python 3.12+ · PostgreSQL · Psycopg · unittest**
 
-[Ver os testes](#testes) · [Como executar](#como-executar) · [Estrutura do projeto](#organização-do-código) · [Ver o filtro no terminal](#filtrar-por-status)
+[Como executar](#como-executar) · [Testes](#testes) · [Estrutura do projeto](#organização-do-código) · [Demonstração](#demonstração-cadastrar-editar-e-recuperar)
+
+## Funcionalidades
+
+- Listar candidaturas e apresentar o total e o número de entrevistas.
+- Cadastrar uma candidatura associada a uma vaga existente, com data atual e status `Enviada`, `Entrevista` ou `Recusada`.
+- Filtrar candidaturas por status diretamente no banco, com consultas parametrizadas.
+- Atualizar somente o status de uma candidatura, utilizando seu ID real no banco.
+- Normalizar e validar entradas do menu e informar quando uma seleção ou um status não é válido.
+- Recuperar os dados gravados em uma nova execução.
+
+## Como executar
+
+A integração atual espera um PostgreSQL local, o banco `career_tracker_pg_lab` e um papel PostgreSQL correspondente ao usuário do sistema, conforme a configuração local de autenticação. O código não inclui usuário ou senha explícitos.
+
+**Preparação de laboratório (Linux, PostgreSQL e Python 3.12+):** use um ambiente separado com dados fictícios. Os scripts vêm do [laboratório PostgreSQL](https://github.com/LuKeT-Dev-Py/estudos-sql/tree/main/postgresql), que utiliza o mesmo modelo relacional. Se já existir um banco com o nome abaixo, não o sobrescreva nem execute os scripts sobre ele.
+
+```bash
+git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git
+git clone https://github.com/LuKeT-Dev-Py/estudos-sql.git
+# Com PostgreSQL ativo e um papel correspondente ao usuário local:
+sudo -u postgres createdb -O "$USER" career_tracker_pg_lab
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab -f estudos-sql/postgresql/01_schema.sql
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab -f estudos-sql/postgresql/02_dados.sql
+
+cd career-tracker-python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install "psycopg[binary]"
+python -m career_tracker.main
+```
+
+Se o Python do sistema já tiver o Psycopg instalado, use esse interpretador em vez de instalar novamente. A declaração de dependências, a configuração do banco e a reprodução em clone limpo serão consolidadas na V1. As instruções acima descrevem o ambiente da versão publicada em 28/12; não constituem uma validação independente do clone limpo.
+
+### Navegação no terminal
+
+1. O programa carrega as candidaturas do banco e exibe o resumo.
+2. No menu **Cadastro e consulta**, escolha `1` para cadastrar, `2` para filtrar por status ou `0` para seguir à edição.
+3. Ao cadastrar, escolha o ID de uma vaga exibida e informe o status. A data é preenchida automaticamente.
+4. No menu **Edição de status**, escolha `1` para atualizar ou `0` para encerrar.
+5. Para editar, informe o ID real da candidatura e o novo status. Pressione Enter sem informar um ID para encerrar.
+
+### Filtrar por status
+
+Escolha `2` no menu de cadastro e consulta e informe, por exemplo, ` ENTREVISTA `. A entrada é normalizada, validada e enviada como parâmetro da consulta SQL. O filtro retorna candidaturas com esse status, ordenadas por ID da candidatura. Se não encontrar nenhuma, o programa avisa e volta ao menu.
+
+## Demonstração: cadastrar, editar e recuperar
+
+Na base fictícia inicial, cadastre uma candidatura em uma vaga existente (por exemplo, a vaga 10) com status `Enviada`. Anote o ID exibido pelo programa.
+
+Escolha a edição, informe esse mesmo ID e altere seu status para `Entrevista`. Encerre a sessão e execute o programa novamente. O resultado esperado é encontrar a nova candidatura com o mesmo ID e o status atualizado.
+
+O teste de integração abaixo verifica especificamente a persistência do cadastro e da atualização em conexões distintas. O fluxo do menu foi conferido pelo autor durante o Passo 9; a reprodução completa em clone limpo será conferida na V1.
+
+## Armazenamento e modelo relacional
+
+```mermaid
+erDiagram
+    EMPRESA ||..o{ VAGAS : oferece
+    VAGAS ||..o{ CANDIDATURA : recebe
+```
+
+- `EMPRESA`: nome e ID da empresa.
+- `VAGAS`: cargo, ID da vaga e referência à empresa.
+- `CANDIDATURA`: ID da candidatura, status, data e referência à vaga.
+
+Em [candidaturas/postgres.py](career_tracker/candidaturas/postgres.py), as consultas utilizam `JOIN` para recuperar empresa e cargo. `INSERT` e `UPDATE` utilizam parâmetros separados da instrução SQL; a atualização usa `WHERE id = %s`. O uso do contexto da conexão confirma transações bem-sucedidas e desfaz alterações pendentes quando ocorre uma exceção.
+
+A versão atual calcula o próximo ID no Python; a geração pelo próprio banco está prevista para a V1. O menu não migra registros de JSON para o PostgreSQL automaticamente.
 
 ## Testes
 
 [![Status dos testes automáticos na main](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/workflows/tests.yml?query=branch%3Amain)
 
-A suíte tem **22 testes automatizados em 6 classes**, com `unittest`. Ela verifica tanto funções isoladas quanto fluxos do programa no terminal.
-
-- **Persistência:** cadastro, edição e recuperação em novas execuções. Os testes também verificam que um JSON inválido não é sobrescrito e que uma falha ao substituir o arquivo preserva os dados anteriores.
-- **Regras do programa:** resumo de candidaturas, limites da seleção e filtro por status.
-- **Validação de cargo:** um [teste unitário que escrevi](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/e77e5683412eb274ec1b14a11956f8ee7fe41824/career_tracker/test_persistencia.py#L150-L157) verifica se `preparar_cargo()` remove o espaço inicial de um cargo válido e retorna `None` quando recebe só um espaço.
-
 ### Teste em destaque
 
-Escrevi um teste em que a lista tem três candidaturas: **Aurora (entrevista)**, **Horizonte (enviada)** e **Ipê (entrevista)**. Ao passar ` ENTREVISTA `, a função deve devolver **Aurora e Ipê, nessa ordem**. Um único caso pega três erros: não normalizar a entrada, incluir um status diferente e reordenar o resultado.
+O [teste de integração com PostgreSQL](career_tracker/testes/teste_postgres.py) utiliza um banco separado, `career_tracker_pg_teste`. Ele cadastra uma candidatura fictícia com status `Enviada`, consulta o registro em uma nova conexão, atualiza o status para `Entrevista` e confirma a alteração em outra conexão. Também verifica se o `UPDATE` afetou exatamente uma linha.
 
-Também escrevi um [teste para quando o filtro não encontra nenhuma candidatura](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/3713f94b4f9c69f5db8d2d7b7dec054ce882cde9/career_tracker/test_persistencia.py#L211-L216): com uma candidatura enviada e outra em entrevista, buscar por `recusada` deve retornar `[]`.
+**Execução local relatada pelo autor em 28/12/2026, no VS Code:**
 
-Os dois testes chamam a função diretamente. A [demonstração no terminal](#filtrar-por-status) mostra o filtro no menu, mas não faz parte desses dois testes automatizados.
-
-[Ver o teste que escrevi](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/3713f94b4f9c69f5db8d2d7b7dec054ce882cde9/career_tracker/test_persistencia.py#L200-L209) · [Ver o commit](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974)
+```text
+Ran 1 test in 0.031s
+OK
+```
 
 ### Como executar os testes
 
-Na pasta `career_tracker`, rode a suíte completa:
+Com o mesmo interpretador que possui o Psycopg, prepare um banco exclusivamente de testes e execute a partir da raiz do repositório:
 
 ```bash
-python3 -B -m unittest -v testes.test_persistencia
+sudo -u postgres createdb -O "$USER" career_tracker_pg_teste
+python -B -m unittest -v career_tracker.testes.teste_postgres
 ```
 
-Para executar só o teste em destaque:
+Não use o banco da aplicação para testar. O teste cria tabelas mínimas e uma vaga fictícia no banco de testes; ao final, remove a candidatura que criou.
 
-```bash
-python3 -B -m unittest -v testes.test_persistencia.TestFiltroCandidaturas.test_filtra_entrevistas_na_ordem_original
-```
-
-No Windows, use `py` no lugar de `python3`. Os testes de integração usam arquivos fictícios em diretórios temporários e não alteram o JSON de uso pessoal.
-
-O [guia de testes](docs/TESTES.md) detalha os cenários e os registros de execução. A [seção sobre uso de IA](#uso-de-ia-e-acompanhamento-dos-testes) separa minhas contribuições das do assistente.
-
-## Funcionalidades
-
-- Cadastrar candidaturas com os status `enviada`, `entrevista` ou `recusada`.
-- Listar os registros, filtrar candidaturas por status e editar empresa, cargo ou status da candidatura escolhida.
-- Recuperar os dados ao abrir e salvar cadastros e edições no mesmo arquivo.
-- Mostrar o total de candidaturas e de entrevistas na abertura.
-- Rejeitar campos vazios, status inválidos e seleções inexistentes ou não numéricas.
-- Informar problemas de leitura e preservar o JSON anterior se a substituição do arquivo falhar.
-
-## Como executar
-
-Requer **Python 3.12 ou superior**. O projeto usa somente a biblioteca padrão, sem instalação de dependências externas.
-
-```bash
-git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git
-cd career-tracker-python/career_tracker
-python3 main.py
-```
-
-No Windows, dentro da mesma pasta, use `py main.py` ou `python main.py`, conforme sua instalação. Confira a versão do interpretador com `py --version` ou `python --version`.
-
-### Navegação no terminal
-
-1. Na abertura, confira os registros recuperados. No primeiro uso, o programa informa que ainda não há arquivo.
-2. No primeiro menu, digite `1` para cadastrar, `2` para filtrar por status ou `0` para continuar sem cadastrar. Se não houver registros e você escolher `0`, a sessão é encerrada.
-3. No segundo menu, digite `1` para editar ou `0` para encerrar sem editar.
-4. Na edição, escolha o número da candidatura e informe o campo por extenso: `empresa`, `cargo` ou `status`.
-5. Digite o novo valor. O programa salva a alteração e mostra a listagem atualizada. Na próxima seleção de candidatura, `0` encerra a sessão.
-
-Uma entrada como ` ENTREVISTA ` é normalizada para `entrevista`. Valores inválidos geram uma nova tentativa antes da atualização do registro.
-
-#### Filtrar por status
-
-Escolha `2` no primeiro menu e digite `enviada`, `entrevista` ou `recusada`. Entradas como ` ENTREVISTA ` são aceitas: o programa remove os espaços nas pontas e ignora a diferença entre maiúsculas e minúsculas. O resultado mantém a ordem original dos registros. Se não houver candidaturas com o status informado, o programa avisa e volta ao menu. A consulta não altera os registros nem grava no JSON.
-
-![Saída do filtro por status no terminal: duas candidaturas em entrevista](docs/filtro-por-status.png)
-
-*Saída de uma execução real com dados fictícios: a opção `2` encontra duas candidaturas em entrevista.*
-
-## Demonstração: salvar, encerrar e recuperar
-
-Em uma instalação sem registros, escolha `1` no primeiro menu e cadastre os dados fictícios **Acme / Estágio Python / enviada**. No segundo menu, escolha `1` para editar. Selecione a candidatura `1`, o campo `status` e informe `entrevista`. Saia com `0` na próxima seleção.
-
-Execute `python3 main.py` novamente. A abertura apresenta:
-
-```text
-=== Candidaturas recuperadas ===
-Total de candidaturas: 1
-Candidaturas em entrevista: 1
-
-Empresa: Acme | Cargo: Estágio Python | Status: Entrevista
-```
-
-Para apenas consultar e encerrar, escolha `0` nos dois menus. Se optar por cadastrar em uma próxima sessão, o novo registro será acrescentado aos anteriores.
-
-## Armazenamento dos dados
-
-O programa lê e grava `career_tracker/dados/candidaturas_treino.json`. O caminho é definido a partir da pasta do código; iniciar o script de outro diretório não muda o destino. Esse arquivo é local, é criado durante o uso e está no `.gitignore`.
-
-- **Caminho** — `configuracao/configuracoes.py` define `CAMINHO_CANDIDATURAS` para `candidaturas_treino.json` na pasta `dados/`.
-- **Leitura na abertura** — `main.py` chama `carregar_candidaturas()` de `candidaturas/operacoes.py`, que abre o arquivo com `open()` e lê o JSON com `json.load()`.
-- **Gravação após uma edição válida** — `main.py` atualiza a lista e chama `gravar_alteracoes()`, que passa a lista e o caminho para `salvar_candidaturas()` de `candidaturas/operacoes.py`. A função grava com `json.dump()` em um arquivo temporário e substitui o JSON com `os.replace()`.
-
-O JSON contém uma lista de objetos com `empresa`, `cargo` e `status`. O conteúdo `[]` é uma lista vazia válida. Arquivos sem conteúdo, malformados ou com registros incompatíveis são recusados antes de qualquer gravação. Para salvar, o programa escreve em um arquivo temporário e depois substitui o anterior.
-
-Se o JSON ainda estiver ao lado de `main.py`, o programa continua usando esse arquivo até você movê-lo para `dados/`. Se houver um arquivo nos dois locais, o arquivo de `dados/` tem prioridade. O programa não combina os dois arquivos nem migra os dados automaticamente. Antes de mover um arquivo antigo, confira seu conteúdo e mantenha uma cópia de segurança.
-
-**Verificação em 23/12/2026:** o assistente conferiu cadastro e reabertura em cópias temporárias com dados fictícios. O primeiro cadastro criou o JSON em `dados/`; com somente o arquivo antigo, o programa gravou nele; com os dois arquivos presentes, gravou em `dados/` e preservou o antigo sem alterações.
-
-
-### Demonstração: recusar JSON malformado
-
-**Use uma cópia separada, sem dados pessoais.** Em um terminal Linux, clone o repositório em uma pasta nova:
-
-```bash
-git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git career-tracker-json-demo
-cd career-tracker-json-demo/career_tracker
-printf '{' > dados/candidaturas_treino.json
-python3 main.py
-echo $?
-cat dados/candidaturas_treino.json
-```
-
-**Resultado esperado antes da execução:** o programa avisa `O arquivo está vazio ou contém JSON inválido.`, encerra antes de mostrar o menu (código de saída `1`) e mantém o arquivo contendo somente `{`, sem sobrescrevê-lo.
-
-**Resultado conferido pelo assistente em 18/12/2026 (Python 3.12.16, antes da reorganização dos diretórios):** os três comportamentos foram confirmados; o arquivo permaneceu com exatamente um byte (`{`). A demonstração foi repetida em 23/12/2026 na nova estrutura, com o mesmo resultado.
-
+A suíte de 22 testes em 6 classes pertence à fase anterior em JSON. Parte dela permanece no código, mas precisa ser adaptada à nova persistência e à estrutura de importações. O [GitHub Actions de 28/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52356847981) falhou ao importar a suíte antiga; ainda não comprova a cobertura da versão PostgreSQL. Veja [o guia de testes](docs/TESTES.md).
 
 ## Organização do código
 
-A reorganização de 23/12 separa configurações, dados locais, operações de candidaturas, regras de validação e testes. Isso facilita encontrar e revisar cada parte sem misturar o código com os registros pessoais.
-
 ```text
 career_tracker/
-├── main.py                  # Entrada e menus
-├── candidaturas/            # Operações e persistência JSON
-├── configuracao/            # Caminhos e importações
-├── dados/                   # Arquivos JSON locais (ignorados pelo Git)
-├── testes/                  # Testes unitários e de integração
-└── validacoes/              # Regras de entrada
+├── __init__.py
+├── main.py
+├── candidaturas/
+│   ├── operacoes.py
+│   └── postgres.py
+├── config/
+│   └── modulos.py
+├── dados/
+├── testes/
+│   ├── test_persistencia.py
+│   └── teste_postgres.py
+└── validacoes/
 ```
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| [main.py](career_tracker/main.py) | Recuperação inicial, menus, cadastro e edição. |
-| [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Leitura e gravação JSON, validação da estrutura, seleção, resumo e filtro por status. |
-| [configuracao/configuracoes.py](career_tracker/configuracao/configuracoes.py) | Caminho do arquivo de candidaturas. |
-| [configuracao/modulos.py](career_tracker/configuracao/modulos.py) | Importações utilizadas pelo programa principal. |
-| [dados/](career_tracker/dados) | Arquivo JSON local de candidaturas. |
-| [testes/test_persistencia.py](career_tracker/testes/test_persistencia.py) | Testes com `unittest`, incluindo execuções do programa em subprocessos. |
-| [validacoes/](career_tracker/validacoes) | Limpeza do nome da empresa, [validação de cargo](career_tracker/validacoes/cargo.py) e normalização e validação do status. |
+| [main.py](career_tracker/main.py) | Menus, consulta inicial, seleção de vagas e edição por ID. |
+| [candidaturas/postgres.py](career_tracker/candidaturas/postgres.py) | Conexão, listagens, consulta por status, cadastro e atualização parametrizados. |
+| [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Exibição, resumo e funções auxiliares; contém funções da fase JSON. |
+| [config/modulos.py](career_tracker/config/modulos.py) | Importações utilizadas pelo programa principal. |
+| [validacoes/](career_tracker/validacoes) | Regras de validação e normalização. |
+| [testes/](career_tracker/testes) | Teste de integração PostgreSQL e suíte anterior em adaptação. |
 
 ## Uso de IA e acompanhamento dos testes
 
-Os seis testes iniciais de persistência foram acrescentados pelo assistente de IA na [publicação de 03/11/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/e851996796d1500a02c6471bf24cbeae7cdca8b0). A IA também auxiliou em ajustes e verificações do projeto. Depois, a suíte recebeu testes de resumo e seleção. O autor acrescentou os testes do filtro: [normalização e ordem](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/ceb733cde98f9a1d70f8725c678ebd940915b974) e [busca sem correspondência](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/42a7e71955c158e26737b945f5afa37f32bc54d0).
-
-Já estudei a base de `unittest` e sigo acompanhando o arquivo. Uma execução bem-sucedida não comprova, por si só, a revisão completa da suíte. O [registro da análise guiada](docs/revisao-guiada-test_persistencia.md) mantém o planejamento original e os avanços documentados, sem presumir a conclusão da leitura.
+O projeto é desenvolvido como prática de Python e SQL. Utilizo IA como apoio à revisão, à organização da documentação e à análise de testes. Os cenários do filtro que escrevi na fase JSON continuam registrados no [histórico do projeto](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/dd43857074ac3471b26f1e39e72c83c0d573553f/README.md#teste-em-destaque); a [análise guiada dos testes](docs/revisao-guiada-test_persistencia.md) preserva os registros dessa etapa. O teste PostgreSQL foi executado localmente pelo autor, com apoio à implementação e revisão.
 
 ## Escopo e próximos passos
 
-O programa atende ao uso local e individual. Ainda permite cadastrar apenas uma nova candidatura por sessão; para registrar outra, é necessário reabrir. O resumo é calculado na abertura. O nome da empresa mantém a grafia cadastrada na listagem e na prévia da edição (por exemplo, `IBM` permanece `IBM`).
-
-Exclusão e um menu para vários cadastros na mesma sessão são melhorias futuras. O armazenamento atual é JSON local; não há integração com banco de dados nesta versão.
+O programa atende ao uso local e individual, com cadastro de uma candidatura por sessão em uma vaga existente e atualização de status. Cadastro/edição de empresas e vagas não fazem parte do menu atual. A V1 será marcada após a configuração reproduzível do banco, geração de IDs, revisão da suíte, CI e conferência em clone limpo.
 
 ## Documentação e histórico
 
-- [Índice da documentação](docs/README.md): orientações atuais e registros de evolução.
-- [CHANGELOG](CHANGELOG.md): marcos e alterações posteriores.
-- [Guia dos testes](docs/TESTES.md): cobertura e evidências de execução.
+- [Commit da integração PostgreSQL](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/6a61d0de4d1ad43ba6f0c6b825ff9527c3178c4d).
+- [Índice da documentação](docs/README.md) e [CHANGELOG](CHANGELOG.md).
+- [Guia de testes](docs/TESTES.md).
+- [Estudos SQL com MySQL e PostgreSQL](https://github.com/LuKeT-Dev-Py/estudos-sql).
+- [README da versão JSON](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/dd43857074ac3471b26f1e39e72c83c0d573553f/README.md), incluindo suas demonstrações e verificações anteriores. Esses exemplos são históricos, não o fluxo da versão atual.
 
 Autor do projeto: [João Antônio Pires de Campos](https://github.com/LuKeT-Dev-Py).
