@@ -3,33 +3,14 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from validacoes.status import validar_status, normalizar_status
+from career_tracker.validacoes.status import validar_status, normalizar_status
 
 
-class EstruturaCandidaturasInvalida(ValueError):
-    """O JSON foi lido, mas não representa uma lista de candidaturas."""
-
+# Mostra a empresa, o cargo e o status da candidatura.
 def exibir_candidatura(empresa, status, cargo):
     print(f'Empresa: {empresa} | Cargo: {cargo} | Status: {status.capitalize()}')
 
-def tratar_lista(lista):
-
-    if lista:
-        return True
-    else:
-        return False
-
-def verificar_alteracao(alteracao):
-
-    if alteracao == 'empresa':
-        return 1
-    elif alteracao == 'cargo':
-        return 2
-    elif alteracao == 'status':
-        return 3
-    else:
-        return False
-
+# Verifica se o número escolhido está dentro das opções da lista.
 def selecao_valida(numero, quantidade):
     
     if numero <= quantidade and numero > 0:
@@ -37,6 +18,7 @@ def selecao_valida(numero, quantidade):
     else:
         return False
 
+# Grava as candidaturas em um arquivo temporário antes da substituição.
 def salvar_candidaturas(lista, caminho):
     destino = Path(caminho)
     temporario = None
@@ -54,41 +36,21 @@ def salvar_candidaturas(lista, caminho):
         if temporario is not None:
             temporario.unlink(missing_ok=True)
 
+# Conta as candidaturas com status Entrevista.
 def contar_entrevistas(lista):
     contador = 0
     for dic in lista:
-        if dic['status'] == 'entrevista':
+        if dic['status'] == 'Entrevista':
             contador += 1
-        else:
-            continue
     return contador
 
-def carregar_candidaturas(caminho):
-    with open(caminho, "r", encoding="utf-8") as arquivo:
-        recuperado = json.load(arquivo)
-
-    if not isinstance(recuperado, list):
-        raise EstruturaCandidaturasInvalida("O arquivo deve conter uma lista de candidaturas.")
-    for numero, candidatura in enumerate(recuperado, start=1):
-        if not isinstance(candidatura, dict):
-            raise EstruturaCandidaturasInvalida(f"A candidatura {numero} deve ser um objeto JSON.")
-        for campo in ("empresa", "cargo", "status"):
-            valor = candidatura.get(campo)
-            if not isinstance(valor, str) or not valor.strip():
-                raise EstruturaCandidaturasInvalida(
-                    f"A candidatura {numero} precisa de um texto válido no campo '{campo}'."
-                )
-        status = normalizar_status(candidatura["status"])
-        if not validar_status(status):
-            raise EstruturaCandidaturasInvalida(f"A candidatura {numero} tem um status inválido.")
-        candidatura["status"] = status
-    return recuperado
-
+# Junta o total de candidaturas e o número de entrevistas.
 def resumir_candidaturas(lista):
     quantia = len(lista)
     entrevistas = contar_entrevistas(lista)
     return {"total": quantia, "entrevistas": entrevistas}
 
+# Valida o status e seleciona as candidaturas da lista.
 def filtrar_candidaturas_por_status(lista, status):
     status_normalizado = normalizar_status(status)
     if not status_normalizado:
