@@ -1,12 +1,12 @@
 # Documentação do Career Tracker
 
-Para executar a aplicação com PostgreSQL, comece pelo [README principal](../README.md). A partir de 28/12/2026, o fluxo ativo usa PostgreSQL; os registros da fase JSON são históricos.
+Para executar a aplicação com PostgreSQL, comece pelo [README principal](../README.md). A V1 foi validada em 29/12/2026; o fluxo ativo usa PostgreSQL desde 28/12. Os registros da fase JSON são históricos.
 
 ## Referências atuais
 
 | Documento | O que consultar |
 | --- | --- |
-| [Guia dos testes](TESTES.md) | Teste de integração PostgreSQL, execução local e situação da suíte e do CI. |
+| [Guia dos testes](TESTES.md) | 9 testes da V1, execução local e CI aprovado. |
 | [Análise guiada dos testes](revisao-guiada-test_persistencia.md) | Plano original de estudo e avanços documentados, com revisão completa ainda sem confirmação. |
 | [CHANGELOG](../CHANGELOG.md) | Versões publicadas e alterações posteriores na branch principal. |
 

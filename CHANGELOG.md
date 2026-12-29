@@ -1,5 +1,13 @@
 # Histórico de evolução
 
+## 29/12/2026 — Career Tracker V1
+
+- [Versão validada](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/3d1ec63cdee89e20e28989a7dd63d8011f27f27a): persistência PostgreSQL com Psycopg, consultas parametrizadas, cadastro associado a uma vaga e atualização de status pelo ID da candidatura.
+- PostgreSQL passou a gerar IDs com `GENERATED ALWAYS AS IDENTITY`; o `INSERT` retorna o ID com `RETURNING id`. O script [`migrar_id_candidatura.sql`](career_tracker/dados/migrar_id_candidatura.sql) adapta o esquema anterior preservando os registros e inicializando a sequência acima do maior ID existente.
+- Script [`inicializar.sql`](career_tracker/dados/inicializar.sql) cria o esquema relacional, empresas e vagas fictícias em banco vazio. A conexão aceita `PGDATABASE` e a dependência Psycopg está fixada em `requirements.txt`.
+- Suíte da V1 com **9 testes em 6 classes (8 unitários e 1 de integração)**; [GitHub Actions aprovado](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52554436050), utilizando PostgreSQL 16 e Python 3.12.
+- O autor relatou execução sem erros seguindo o README em clone limpo, cadastro, alteração de status, persistência após reabrir e recusa de status inválido sem criar novo registro. A documentação desta entrega foi alinhada com apoio de IA; código e testes do commit validado foram preservados.
+
 ## Atualização de 28/12/2026 — integração PostgreSQL
 
 - [Integração publicada pelo autor](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/6a61d0de4d1ad43ba6f0c6b825ff9527c3178c4d): o programa principal passou a cadastrar, listar, filtrar e atualizar status no PostgreSQL por meio do Psycopg e de consultas parametrizadas.

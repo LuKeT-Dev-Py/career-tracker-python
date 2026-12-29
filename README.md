@@ -4,7 +4,9 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Na versã
 
 É meu projeto principal de estudo em Python. Começou com registros em memória, evoluiu para JSON e agora integra um banco relacional. O histórico registra minhas implementações e as contribuições feitas com apoio de IA.
 
-**Em desenvolvimento (Passo 9 concluído; preparação da V1) · Python 3.12+ · PostgreSQL · Psycopg · unittest**
+**V1 concluída e validada em 29/12/2026 · Python 3.12+ · PostgreSQL · Psycopg · unittest**
+
+[Commit da V1](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/3d1ec63cdee89e20e28989a7dd63d8011f27f27a) · [9 testes aprovados no GitHub Actions](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52554436050)
 
 [Como executar](#como-executar) · [Testes](#testes) · [Estrutura do projeto](#organização-do-código) · [Demonstração](#demonstração-cadastrar-editar-e-recuperar)
 
@@ -63,7 +65,7 @@ psql -v ON_ERROR_STOP=1 -d "${PGDATABASE:-career_tracker_pg_lab}" -f career_trac
 
 1. O programa carrega as candidaturas do banco e exibe o resumo.
 2. No menu **Cadastro e consulta**, escolha `1` para cadastrar, `2` para filtrar por status ou `0` para seguir à edição.
-3. Ao cadastrar, escolha o ID de uma vaga exibida e informe o status. A data é preenchida automaticamente.
+3. Ao cadastrar, escolha o ID de uma vaga exibida e informe o status. A data é preenchida automaticamente e o PostgreSQL gera um ID exclusivo para a candidatura.
 4. No menu **Edição de status**, escolha `1` para atualizar ou `0` para encerrar.
 5. Para editar, informe o ID real da candidatura e o novo status. Pressione Enter sem informar um ID para encerrar.
 
@@ -77,7 +79,7 @@ Na base fictícia inicial, cadastre uma candidatura em uma vaga existente (por e
 
 Escolha a edição, informe esse mesmo ID e altere seu status para `Entrevista`. Encerre a sessão e execute o programa novamente. O resultado esperado é encontrar a nova candidatura com o mesmo ID e o status atualizado.
 
-O teste de integração abaixo verifica especificamente a persistência do cadastro e da atualização em conexões distintas. O fluxo do menu foi conferido pelo autor durante o Passo 9; a reprodução completa em clone limpo será conferida na V1.
+**Validação do autor em 29/12/2026:** seguindo o README em um clone limpo do commit da V1, cadastrei uma candidatura, alterei seu status de `Enviada` para `Entrevista` e confirmei que o registro manteve o mesmo ID e o novo status após fechar e reabrir o programa. Uma tentativa com status inválido também foi recusada sem criar outra candidatura. O teste de integração abaixo verifica a persistência em conexões distintas.
 
 ## Armazenamento e modelo relacional
 
@@ -103,10 +105,10 @@ O PostgreSQL gera o ID de cada candidatura. O `INSERT` usa `RETURNING id` para o
 
 O [teste de integração com PostgreSQL](career_tracker/testes/teste_postgres.py) utiliza um banco separado, `career_tracker_pg_teste`. Ele cadastra uma candidatura fictícia com status `Enviada`, consulta o registro em uma nova conexão, atualiza o status para `Entrevista` e confirma a alteração em outra conexão. Também verifica se o `UPDATE` afetou exatamente uma linha.
 
-**Execução local relatada pelo autor em 28/12/2026, no VS Code:**
+**Resultado da V1:** [execução aprovada em 29/12/2026](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52554436050) no GitHub Actions (Python 3.12 e PostgreSQL 16). Foram 9 testes em 6 classes, 8 unitários e 1 de integração.
 
 ```text
-Ran 1 test in 0.031s
+Ran 9 tests in 0.031s
 OK
 ```
 
@@ -122,7 +124,7 @@ python -B -m unittest discover -v -s career_tracker/testes -t .
 
 O teste usa uma vaga fictícia carregada pelo script e remove a candidatura que criou ao final.
 
-A suíte reúne testes unitários de regras e um teste de integração com PostgreSQL. Veja [o guia de testes](docs/TESTES.md).
+A suíte reúne oito testes unitários de regras legadas (normalização, seleção, filtro em memória, cargo e resumo) e um teste de integração com PostgreSQL. O teste de integração verifica cadastro com ID gerado pelo banco e atualização em conexões distintas; não equivale a testes automatizados de todo o menu. Veja [o guia de testes](docs/TESTES.md).
 
 ## Organização do código
 
@@ -136,7 +138,8 @@ career_tracker/
 ├── config/
 │   └── modulos.py
 ├── dados/
-│   └── inicializar.sql
+│   ├── inicializar.sql
+│   └── migrar_id_candidatura.sql
 ├── testes/
 │   ├── test_regras.py
 │   └── teste_postgres.py
@@ -158,10 +161,11 @@ O projeto é desenvolvido como prática de Python e SQL. Utilizo IA como apoio �
 
 ## Escopo e próximos passos
 
-O programa atende ao uso local e individual, com cadastro de uma candidatura por sessão em uma vaga existente e atualização de status. Cadastro/edição de empresas e vagas não fazem parte do menu atual. A V1 será marcada após a revisão da suíte, CI e conferência em clone limpo.
+O programa atende ao uso local e individual, com cadastro de uma candidatura por sessão em uma vaga existente e atualização de status. Cadastro/edição de empresas e vagas não fazem parte do menu atual. A V1 foi validada com a suíte aprovada no CI e a execução em clone limpo pelo autor. Uma evolução futura possível é permitir o cadastro de empresas e vagas diretamente pelo menu. A V1 permanece como marco do projeto.
 
 ## Documentação e histórico
 
+- [Commit validado da V1](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/3d1ec63cdee89e20e28989a7dd63d8011f27f27a).
 - [Commit da integração PostgreSQL](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/6a61d0de4d1ad43ba6f0c6b825ff9527c3178c4d).
 - [Índice da documentação](docs/README.md) e [CHANGELOG](CHANGELOG.md).
 - [Guia de testes](docs/TESTES.md).

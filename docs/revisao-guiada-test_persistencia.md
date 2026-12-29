@@ -38,6 +38,6 @@ Dentro de `career_tracker`, execute:
 python3 -B -m unittest -v testes.test_persistencia
 ```
 
-As execuções já registradas estão no [guia dos testes](TESTES.md#registros-de-execução). Uma nova execução ou etapa de estudo deve ser registrada com sua data e resultado, sem presumir a compreensão de toda a suíte.
+As execuções já registradas estão no [registros de execução da fase JSON](https://github.com/LuKeT-Dev-Py/career-tracker-python/blob/dd43857074ac3471b26f1e39e72c83c0d573553f/docs/TESTES.md#registros-de-execução). Uma nova execução ou etapa de estudo deve ser registrada com sua data e resultado, sem presumir a compreensão de toda a suíte.
 
 [Voltar ao README](../README.md#uso-de-ia-e-acompanhamento-dos-testes)
