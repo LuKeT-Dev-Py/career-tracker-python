@@ -53,20 +53,10 @@ PGDATABASE=career_tracker_pg_validacao .venv/bin/python -m career_tracker.main
 
 ### Atualizar um banco com o esquema anterior
 
-Se `candidatura.id` já existe como uma coluna inteira sem identidade, a migração abaixo preserva as candidaturas e configura o próximo ID acima dos existentes. Execute-a uma vez no banco antigo que deseja atualizar. O exemplo usa `career_tracker_pg_lab`.
+Se `candidatura.id` já existe como uma coluna inteira sem identidade, execute a [migração](career_tracker/dados/migrar_id_candidatura.sql) uma vez no banco usado pela aplicação. Ela preserva as candidaturas e inicia a geração de IDs acima do maior ID existente, ou em 1 se a tabela estiver vazia.
 
 ```bash
-psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab <<'SQL'
-BEGIN;
-ALTER TABLE candidatura ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY;
-SELECT setval(
-    pg_get_serial_sequence('candidatura', 'id'),
-    GREATEST(COALESCE(MAX(id)::bigint, 0) + 1, 1),
-    false
-)
-FROM candidatura;
-COMMIT;
-SQL
+psql -v ON_ERROR_STOP=1 -d "${PGDATABASE:-career_tracker_pg_lab}" -f career_tracker/dados/migrar_id_candidatura.sql
 ```
 
 ### Navegação no terminal
