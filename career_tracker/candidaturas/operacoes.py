@@ -40,7 +40,7 @@ def salvar_candidaturas(lista, caminho):
 def contar_entrevistas(lista):
     contador = 0
     for dic in lista:
-        if dic['status'] == 'Entrevista':
+        if normalizar_status(dic['status']) == 'entrevista':
             contador += 1
     return contador
 

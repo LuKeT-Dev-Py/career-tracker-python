@@ -1,9 +1,11 @@
+import os
+
 import psycopg
 
 
-# Abre a conexão com o banco do laboratório.
+# Usa o banco configurado no ambiente ou o banco do laboratório.
 def conectar():
-    return psycopg.connect(dbname="career_tracker_pg_lab")
+    return psycopg.connect(dbname=os.getenv("PGDATABASE") or "career_tracker_pg_lab")
 
 
 # Busca os IDs das vagas com o nome da empresa e o cargo.
@@ -63,19 +65,19 @@ def filtrar_por_status(status):
             )
             return _formatar_candidaturas(cursor.fetchall())
 
-# Insere a candidatura com o ID informado pelo menu.
-def cadastrar_candidatura(status, id_candidatura, vaga_id, data_candidatura):
+# Insere a candidatura e devolve o ID gerado pelo PostgreSQL.
+def cadastrar_candidatura(status, vaga_id, data_candidatura):
     with conectar() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                '''
-                INSERT INTO CANDIDATURA 
-                (status, id, vaga_id, data_candidatura) 
-                VALUES
-                (%s, %s, %s, %s)
-                ''',
-                (status, id_candidatura, vaga_id, data_candidatura)
-                )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO candidatura (status, vaga_id, data_candidatura)
+                VALUES (%s, %s, %s)
+                RETURNING id
+                """,
+                (status, vaga_id, data_candidatura),
+            )
+            return cursor.fetchone()[0]
 
 # Atualiza o status pelo ID e retorna quantas linhas foram afetadas.
 def atualizar_status(status, id):

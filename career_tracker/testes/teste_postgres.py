@@ -17,30 +17,6 @@ def conect():
 
 
 class TestarPostGres(unittest.TestCase):
-    # Prepara as tabelas e uma vaga para executar o teste em um banco vazio.
-    @classmethod
-    def setUpClass(cls):
-        with conect() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS vagas (
-                        id integer PRIMARY KEY
-                    )
-                """)
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS candidatura (
-                        id integer PRIMARY KEY,
-                        status varchar(10) NOT NULL,
-                        vaga_id integer NOT NULL REFERENCES vagas(id),
-                        data_candidatura date NOT NULL
-                    )
-                """)
-                cursor.execute("""
-                    INSERT INTO vagas (id)
-                    VALUES (%s)
-                    ON CONFLICT (id) DO NOTHING
-                """, (1,))
-
     # Consulta o ID e o status em uma nova conexão com o banco de testes.
     def consultar_candidatura(self, id_candidatura):
         with conect() as connection:
@@ -69,11 +45,8 @@ class TestarPostGres(unittest.TestCase):
                 self.assertIsNotNone(vaga, "Cadastre uma vaga no banco de testes.")
                 vaga_id = vaga[0]
 
-                cursor.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM candidatura")
-                id_candidatura = cursor.fetchone()[0]
-
         with patch("career_tracker.candidaturas.postgres.conectar", new=conect):
-            cadastrar_candidatura("Enviada", id_candidatura, vaga_id, date.today())
+            id_candidatura = cadastrar_candidatura("Enviada", vaga_id, date.today())
             self.addCleanup(self.remover_candidatura, id_candidatura)
 
             self.assertEqual(

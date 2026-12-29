@@ -134,15 +134,7 @@ while empresas_a_cadastrar <= 1:
         else:
             break
 
-    # Provisório no laboratório: cadastros simultâneos podem escolher o mesmo ID.
-    # Na V1, o PostgreSQL deve gerar o ID.
-    id_candidatura = max(
-        (candidatura['ID_candidatura'] for candidatura in empresas_cadastradas),
-        default=0,
-    ) + 1
-
-    # Grava a candidatura no PostgreSQL e recarrega a lista.
-    cadastrar_candidatura(status.capitalize(), id_candidatura, vaga_id, date.today())
+    id_candidatura = cadastrar_candidatura(status.capitalize(), vaga_id, date.today())
     empresas_cadastradas = listar_candidaturas()
     print(f'\nCandidatura cadastrada com sucesso. ID: {id_candidatura}')
     empresas_a_cadastrar += 1
@@ -169,7 +161,8 @@ while True:
         break
     elif escolha == 0:
         if len(empresas_cadastradas) == 0:
-            raise SystemExit('Saindo')
+            print('Sessão encerrada.')
+            raise SystemExit(0)
         else:
             editar = False
             break

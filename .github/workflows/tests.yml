@@ -14,6 +14,23 @@ jobs:
     name: unittest (Python 3.12)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: career_tracker_pg_teste
+          POSTGRES_PASSWORD: career_tracker_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d career_tracker_pg_teste"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: career_tracker_ci
     steps:
       - name: Baixar o código
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -23,6 +40,9 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+      - name: Inicializar o banco de testes
+        run: psql -v ON_ERROR_STOP=1 -d career_tracker_pg_teste -f career_tracker/dados/inicializar.sql
       - name: Rodar a suíte de testes
-        working-directory: career_tracker
-        run: python -B -m unittest -v testes.test_persistencia
+        run: python -B -m unittest discover -v -s career_tracker/testes -t .

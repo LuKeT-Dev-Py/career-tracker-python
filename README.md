@@ -19,26 +19,55 @@ Aplicação de terminal em Python para organizar candidaturas a vagas. Na versã
 
 ## Como executar
 
-A integração atual espera um PostgreSQL local, o banco `career_tracker_pg_lab` e um papel PostgreSQL correspondente ao usuário do sistema, conforme a configuração local de autenticação. O código não inclui usuário ou senha explícitos.
+A aplicação usa `career_tracker_pg_lab` por padrão. Defina `PGDATABASE` para usar outro banco. Os exemplos abaixo usam um PostgreSQL local com um papel correspondente ao usuário do sistema.
 
-**Preparação de laboratório (Linux, PostgreSQL e Python 3.12+):** use um ambiente separado com dados fictícios. Os scripts vêm do [laboratório PostgreSQL](https://github.com/LuKeT-Dev-Py/estudos-sql/tree/main/postgresql), que utiliza o mesmo modelo relacional. Se já existir um banco com o nome abaixo, não o sobrescreva nem execute os scripts sobre ele.
+Com Linux, PostgreSQL e Python 3.12+, use o [script de inicialização](career_tracker/dados/inicializar.sql) em um banco vazio. Ele cria as tabelas, carrega empresas e vagas fictícias e deixa a tabela de candidaturas vazia para o primeiro cadastro pelo menu.
 
 ```bash
 git clone https://github.com/LuKeT-Dev-Py/career-tracker-python.git
-git clone https://github.com/LuKeT-Dev-Py/estudos-sql.git
+cd career-tracker-python
+
 # Com PostgreSQL ativo e um papel correspondente ao usuário local:
 sudo -u postgres createdb -O "$USER" career_tracker_pg_lab
-psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab -f estudos-sql/postgresql/01_schema.sql
-psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab -f estudos-sql/postgresql/02_dados.sql
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab -f career_tracker/dados/inicializar.sql
 
-cd career-tracker-python
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "psycopg[binary]"
+python -m pip install -r requirements.txt
 python -m career_tracker.main
 ```
 
-Se o Python do sistema já tiver o Psycopg instalado, use esse interpretador em vez de instalar novamente. A declaração de dependências, a configuração do banco e a reprodução em clone limpo serão consolidadas na V1. As instruções acima descrevem o ambiente da versão publicada em 28/12; não constituem uma validação independente do clone limpo.
+O `requirements.txt` fixa a versão do Psycopg para instalações em ambientes novos.
+
+Em Debian ou Ubuntu, se `pg_isready` indicar que o PostgreSQL não está respondendo, consulte `pg_lsclusters`. Se o cluster estiver `down`, inicie-o com `sudo pg_ctlcluster <versão> <nome> start`, substituindo a versão e o nome pelos valores exibidos.
+
+### Validar o cadastro em um banco separado
+
+Na raiz do repositório, com o PostgreSQL ativo e o ambiente `.venv` preparado, crie e inicialize um banco novo:
+
+```bash
+sudo -u postgres createdb -O "$USER" career_tracker_pg_validacao
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_validacao -f career_tracker/dados/inicializar.sql
+PGDATABASE=career_tracker_pg_validacao .venv/bin/python -m career_tracker.main
+```
+
+### Atualizar um banco com o esquema anterior
+
+Se `candidatura.id` já existe como uma coluna inteira sem identidade, a migração abaixo preserva as candidaturas e configura o próximo ID acima dos existentes. Execute-a uma vez no banco antigo que deseja atualizar. O exemplo usa `career_tracker_pg_lab`.
+
+```bash
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_lab <<'SQL'
+BEGIN;
+ALTER TABLE candidatura ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY;
+SELECT setval(
+    pg_get_serial_sequence('candidatura', 'id'),
+    GREATEST(COALESCE(MAX(id)::bigint, 0) + 1, 1),
+    false
+)
+FROM candidatura;
+COMMIT;
+SQL
+```
 
 ### Navegação no terminal
 
@@ -74,7 +103,7 @@ erDiagram
 
 Em [candidaturas/postgres.py](career_tracker/candidaturas/postgres.py), as consultas utilizam `JOIN` para recuperar empresa e cargo. `INSERT` e `UPDATE` utilizam parâmetros separados da instrução SQL; a atualização usa `WHERE id = %s`. O uso do contexto da conexão confirma transações bem-sucedidas e desfaz alterações pendentes quando ocorre uma exceção.
 
-A versão atual calcula o próximo ID no Python; a geração pelo próprio banco está prevista para a V1. O menu não migra registros de JSON para o PostgreSQL automaticamente.
+O PostgreSQL gera o ID de cada candidatura. O `INSERT` usa `RETURNING id` para obter o valor exibido no menu.
 
 ## Testes
 
@@ -97,12 +126,13 @@ Com o mesmo interpretador que possui o Psycopg, prepare um banco exclusivamente 
 
 ```bash
 sudo -u postgres createdb -O "$USER" career_tracker_pg_teste
-python -B -m unittest -v career_tracker.testes.teste_postgres
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_teste -f career_tracker/dados/inicializar.sql
+python -B -m unittest discover -v -s career_tracker/testes -t .
 ```
 
-Não use o banco da aplicação para testar. O teste cria tabelas mínimas e uma vaga fictícia no banco de testes; ao final, remove a candidatura que criou.
+O teste usa uma vaga fictícia carregada pelo script e remove a candidatura que criou ao final.
 
-A suíte de 22 testes em 6 classes pertence à fase anterior em JSON. Parte dela permanece no código, mas precisa ser adaptada à nova persistência e à estrutura de importações. O [GitHub Actions de 28/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52356847981) falhou ao importar a suíte antiga; ainda não comprova a cobertura da versão PostgreSQL. Veja [o guia de testes](docs/TESTES.md).
+A suíte reúne testes unitários de regras e um teste de integração com PostgreSQL. Veja [o guia de testes](docs/TESTES.md).
 
 ## Organização do código
 
@@ -116,8 +146,9 @@ career_tracker/
 ├── config/
 │   └── modulos.py
 ├── dados/
+│   └── inicializar.sql
 ├── testes/
-│   ├── test_persistencia.py
+│   ├── test_regras.py
 │   └── teste_postgres.py
 └── validacoes/
 ```
@@ -129,7 +160,7 @@ career_tracker/
 | [candidaturas/operacoes.py](career_tracker/candidaturas/operacoes.py) | Exibição, resumo e funções auxiliares; contém funções da fase JSON. |
 | [config/modulos.py](career_tracker/config/modulos.py) | Importações utilizadas pelo programa principal. |
 | [validacoes/](career_tracker/validacoes) | Regras de validação e normalização. |
-| [testes/](career_tracker/testes) | Teste de integração PostgreSQL e suíte anterior em adaptação. |
+| [testes/](career_tracker/testes) | Testes unitários de regras e teste de integração com PostgreSQL. |
 
 ## Uso de IA e acompanhamento dos testes
 
@@ -137,7 +168,7 @@ O projeto é desenvolvido como prática de Python e SQL. Utilizo IA como apoio �
 
 ## Escopo e próximos passos
 
-O programa atende ao uso local e individual, com cadastro de uma candidatura por sessão em uma vaga existente e atualização de status. Cadastro/edição de empresas e vagas não fazem parte do menu atual. A V1 será marcada após a configuração reproduzível do banco, geração de IDs, revisão da suíte, CI e conferência em clone limpo.
+O programa atende ao uso local e individual, com cadastro de uma candidatura por sessão em uma vaga existente e atualização de status. Cadastro/edição de empresas e vagas não fazem parte do menu atual. A V1 será marcada após a revisão da suíte, CI e conferência em clone limpo.
 
 ## Documentação e histórico
 

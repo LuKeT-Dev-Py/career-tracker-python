@@ -4,12 +4,12 @@
 
 O [teste de integração](../career_tracker/testes/teste_postgres.py) usa `unittest`, Psycopg e um banco separado chamado `career_tracker_pg_teste`. Ele verifica:
 
-1. Cadastro com status `Enviada`.
+1. Cadastro com status `Enviada` e obtenção do ID gerado pelo PostgreSQL.
 2. Leitura do registro em uma nova conexão.
 3. Atualização pelo ID, com `rowcount = 1`.
 4. Nova leitura em outra conexão, agora com status `Entrevista`.
 
-O teste cria tabelas mínimas e uma vaga fictícia, redireciona a conexão por meio de `patch` para o banco exclusivo de teste e remove a candidatura criada ao final. Use um banco descartável, sem dados pessoais. O teste não equivale à cobertura completa do menu, dos filtros, dos erros de conexão ou de rollback.
+O teste usa as tabelas e vagas fictícias do [script de inicialização](../career_tracker/dados/inicializar.sql), redireciona a conexão por meio de `patch` para o banco exclusivo de teste e remove a candidatura criada ao final.
 
 ### Como executar
 
@@ -17,7 +17,8 @@ Com PostgreSQL local funcionando e Psycopg instalado no interpretador Python, cr
 
 ```bash
 sudo -u postgres createdb -O "$USER" career_tracker_pg_teste
-python -B -m unittest -v career_tracker.testes.teste_postgres
+psql -v ON_ERROR_STOP=1 -d career_tracker_pg_teste -f career_tracker/dados/inicializar.sql
+python -B -m unittest discover -v -s career_tracker/testes -t .
 ```
 
 Resultado local relatado pelo autor no VS Code em 28/12/2026:
@@ -29,11 +30,11 @@ OK
 
 [Commit da integração](https://github.com/LuKeT-Dev-Py/career-tracker-python/commit/6a61d0de4d1ad43ba6f0c6b825ff9527c3178c4d). O resultado se refere ao teste PostgreSQL executado localmente. A configuração da suíte e a reprodução em clone limpo serão validadas na V1.
 
-## Suíte anterior e CI
+## Testes unitários e CI
 
-Na fase JSON, a suíte reunia 22 testes em 6 classes: validação, filtro, resumo, seleção, persistência em arquivo e fluxos no terminal. O arquivo [test_persistencia.py](../career_tracker/testes/test_persistencia.py) ainda contém cenários da versão anterior, incluindo testes que executam o antigo menu e consultam JSON.
+Os [testes unitários](../career_tracker/testes/test_regras.py) cobrem validação e normalização, seleção, filtro em memória e resumo de candidaturas.
 
-O [workflow de 28/12](https://github.com/LuKeT-Dev-Py/career-tracker-python/actions/runs/52356847981) falhou com `ModuleNotFoundError: No module named 'career_tracker'` ao importar essa suíte. O comando do workflow e os cenários precisam acompanhar a nova estrutura e o armazenamento em PostgreSQL. Não se deve apresentar os 22 testes anteriores como testes aprovados da versão atual.
+O [workflow](../.github/workflows/tests.yml) prepara o banco de testes e executa a suíte completa a partir da raiz do repositório.
 
 ## Histórico de testes e autoria
 
